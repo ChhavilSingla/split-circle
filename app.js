@@ -113,3 +113,44 @@ el('chart').onclick=e=>{
 }
 el('clear').onclick=()=>{category='';render()}
 start().catch(()=>el('message').textContent='Could not load records. Check the local server.')
+
+// Optional animation layer. The controls also work offline.
+const still=matchMedia('(prefers-reduced-motion: reduce)')
+function revealPanel(panel){
+  panel.showModal()
+  if(!still.matches && window.gsap){
+    gsap.fromTo(panel,{y:20,scale:.97,opacity:0},{y:0,scale:1,opacity:1,duration:.34,ease:'power3.out',overwrite:true,clearProps:'transform,opacity'})
+    gsap.fromTo(panel.querySelectorAll('.step'),{y:12,opacity:0},{y:0,opacity:1,stagger:.055,delay:.08,duration:.3,overwrite:true,clearProps:'transform,opacity'})
+  }
+}
+
+let estimate=0
+function previewBill(){
+  const count=Number(el('size').value), tip=Number(el('tip').value)
+  el('party').value=count
+  el('rate').value=tip+'%'
+  const valid=el('bill').checkValidity()
+  estimate=valid?Math.round(Math.round(el('bill').valueAsNumber*100)*(100+tip)/100):0
+  const base=Math.floor(estimate/count), extra=estimate%count
+  el('useBill').disabled=!valid||estimate>999999900
+  el('gross').textContent=valid?money(estimate):'—'
+  el('share').textContent=valid?money(base)+(extra?' +':''):'—'
+  el('breakdown').textContent=!valid?'Enter a positive bill with up to two decimal places.':
+    extra?extra+' × '+money(base+1)+' and '+(count-extra)+' × '+money(base):count+' equal shares of '+money(base)
+  if(estimate>999999900) el('breakdown').textContent+=' Total exceeds the expense limit.'
+  const dots=el('dots')
+  if(dots.childElementCount!==count){
+    dots.innerHTML='<i></i>'.repeat(count)
+    if(!still.matches&&window.gsap)gsap.from(dots.children,{scale:0,stagger:.018,duration:.25,ease:'back.out(2)'})
+  }
+  Array.from(dots.children).forEach((dot,i)=>dot.classList.toggle('extra',i<extra))
+}
+el('simulate').onclick=()=>{previewBill();revealPanel(el('calculator'))}
+el('calculator').oninput=previewBill
+el('exitCalc').onclick=()=>el('calculator').close()
+el('useBill').onclick=()=>{
+  el('calculator').close()
+  openEditor()
+  form.elements.amount.value=(estimate/100).toFixed(2)
+  form.elements.people.placeholder='Enter '+el('size').value+' names, separated by commas'
+}

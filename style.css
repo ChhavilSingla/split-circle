@@ -71,3 +71,18 @@ article small{display:flex;align-items:center;gap:7px;background:none;padding:0;
 #demo{background:#ffe1ce;border:none}
 @media(max-width:850px){.overview{grid-template-columns:1fr}article{grid-template-columns:1fr 1fr}#chart{grid-template-columns:34% 1fr;padding:18px;gap:10px}.hero{gap:14px}#chart button{font-size:12px;padding:6px 2px}article .row{gap:4px}article button{padding:7px}nav input{flex:auto}}
 @media(max-width:480px){article{display:block}article>*+*{margin-top:10px}#chart{grid-template-columns:1fr}.donut{width:150px;margin:auto}}
+dialog.experience{padding:0;overflow:auto;overscroll-behavior:contain;max-height:92dvh;box-shadow:0 32px 100px #0004;animation:none}
+dialog.experience::backdrop{background:#11162799;backdrop-filter:blur(9px)}
+.experience button{touch-action:manipulation}
+header>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
+#simulate{background:#e4e0fa;border-color:#d4ceef}
+#calculator{width:min(460px,95%);padding:22px;background:#fffdf9;border-radius:26px}
+.ticket{background:#282723;color:white;padding:18px 22px;border-radius:20px;margin:16px 0}
+.ticket strong{display:block;font-size:clamp(24px,6vw,36px);letter-spacing:-1px;overflow-wrap:anywhere;color:#ffd199}
+.ticket .row{padding-top:12px;border-top:1px dashed #ffffff55}
+#dots{display:flex;gap:5px;margin:14px 0;flex-wrap:wrap}
+#dots i{display:block;width:19px;height:19px;border-radius:50%;background:#c4bcef}
+#dots .extra{background:#ff875f}
+#calculator output{float:right;color:#99401f}
+#calculator input[type=range]{accent-color:#ba4626;cursor:pointer;padding:0;height:24px}
+#useBill{width:100%;margin:14px 0}
