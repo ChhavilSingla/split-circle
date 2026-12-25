@@ -1,0 +1,18 @@
+name: Test and build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python -m py_compile server.py && node --check app.js && node --test
+      - run: mkdir dist && cp index.html style.css app.js logic.js dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-app
+          path: dist

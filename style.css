@@ -1,0 +1,19 @@
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#22273a;font:15px/1.5 system-ui;--ink:#373685;--pop:#dbfc91;--accent:#6057cf}
+main{width:min(1160px,94%);margin:auto;padding:24px 0}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1,h2,h3,p{margin:0}h1{letter-spacing:-1px;font-size:24px}h2{font-size:20px}h3{font-size:17px}p,footer{color:#626a7d;font-size:14px}button,select,input{font:inherit;border:1px solid #dce0eb;background:white;color:inherit;border-radius:10px;padding:9px 12px;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{border-color:var(--accent);box-shadow:0 2px 8px #0001}button.primary{color:white;background:var(--ink);border-color:transparent}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:32px;margin:24px 0;background:var(--ink);color:white;border-radius:20px}
+.hero b{display:block;color:var(--pop);font-size:clamp(23px,3vw,38px);letter-spacing:-1px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+article,aside,dialog{background:white;border-radius:16px;padding:20px;border:1px solid #e0e2ec;overflow-wrap:anywhere}
+article>*+*,aside>*+*{margin-top:12px}
+small{display:inline-block;background:#eff0fb;color:var(--ink);font-weight:bold;padding:4px 9px;border-radius:7px}small.late{color:#a33316;background:#ffeae2}
+dialog{width:min(440px,95%);color:inherit}dialog::backdrop{background:#191b3866}
+label{display:block;margin:13px 0;font-size:14px;font-weight:600}label input,label select{display:block;width:100%;margin-top:4px;font-weight:400}
+progress{width:100%;accent-color:var(--accent)}footer{padding:20px 0}nav{justify-content:flex-start}nav input{flex:1;min-width:130px}
+#message{color:#ac3c21}
+@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.hero{padding:15px;gap:8px;font-size:12px}.hero b{font-size:19px}header button{padding:8px}nav input{flex-basis:100%}}
+body{--ink:#174942;--pop:#ffdc87;--accent:#159681;background:#f8f6f0}
+small{background:#e5f4ec}
+#insights .grid{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
