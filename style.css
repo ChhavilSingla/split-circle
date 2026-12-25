@@ -17,3 +17,57 @@ progress{width:100%;accent-color:var(--accent)}footer{padding:20px 0}nav{justify
 body{--ink:#174942;--pop:#ffdc87;--accent:#159681;background:#f8f6f0}
 small{background:#e5f4ec}
 #insights .grid{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+
+/* Interaction and accessibility */
+button,select,input,article,aside{transition:transform .2s,background-color .2s,border-color .2s,box-shadow .2s}
+button:not(:disabled):hover{transform:translateY(-2px)}
+button:not(:disabled):active{transform:scale(.96)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #279cdf;outline-offset:3px}
+@keyframes arrive{from{opacity:0;transform:translateY(9px)}}
+@keyframes fade{from{opacity:0}}
+main,dialog[open],.session,article,aside{animation:arrive .38s ease-out backwards}
+dialog::backdrop{animation:fade .24s}
+article:nth-child(2),.session:nth-child(2){animation-delay:45ms}
+article:nth-child(3),.session:nth-child(3){animation-delay:90ms}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+body{background:#f6f3eb;color:#282723;--ink:#282723}
+main{width:min(1120px,93%)}
+header{padding:6px 0 22px}header i{font-style:normal;color:#fa5c38;font-size:32px;vertical-align:middle}
+h1{font-size:28px;letter-spacing:-1.3px}
+h2{font:500 26px Georgia,serif;letter-spacing:-.7px}
+button,input{border-radius:30px;border-color:#dedbd4}
+button.primary{background:#262621;color:#fff;padding:12px 21px}
+.overview{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.hero,#chart,aside{border-radius:26px;padding:26px;border:0}
+.hero{margin:0;background:radial-gradient(circle at 110% -15%,transparent 29%,#ffad834f 29% 37%,transparent 37% 43%,#ffad834f 43% 51%,transparent 51%),#ff835e;color:#321d15;grid-template-columns:1fr 1fr;gap:24px;font-weight:500}
+.hero div:first-child{grid-column:1/-1}
+.hero b{color:inherit;font-weight:600;font-size:27px;line-height:1.25;font-variant-numeric:tabular-nums}
+.hero div:first-child b{font-size:clamp(30px,4vw,54px);letter-spacing:-2px;overflow-wrap:anywhere}
+#chart{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:20px;background:white}
+.donut{position:relative;display:grid;place-items:center}
+.donut svg{width:100%;transform:rotate(-90deg);animation:spinIn .65s ease-out}
+@keyframes spinIn{from{transform:rotate(-145deg);opacity:.3}}
+.donut b{position:absolute;pointer-events:none}
+[data-cat]{cursor:pointer}
+circle[data-cat]:hover{stroke-width:21}
+#chart button{width:100%;display:flex;align-items:center;padding:8px;border:none;margin-top:5px;gap:8px;font-weight:500}
+#chart button[aria-pressed=true],#chart button:hover{background:#f3f0e9}
+#chart button b{margin-left:auto}
+#chart button:before,article small:before{content:'';display:inline-block;width:11px;height:11px;background:var(--tag);border-radius:50%}
+#insights aside:last-child{background:#e4e0fa}
+#insights p,footer,article p{color:#595750}
+#insights p b{float:right}
+#insights p{display:flow-root}
+#insights small{border-radius:20px;padding:6px 14px}
+nav{margin-top:34px}nav input{flex:0 1 280px;margin-left:auto}
+#list{display:block;background:white;border-radius:22px;padding:0 20px}
+#list>p{padding:24px 0}
+article{display:grid;align-items:center;grid-template-columns:1fr 1.4fr 1fr auto;gap:18px;border:0;border-radius:0;padding:18px 0;background:none}
+article+article{border-top:1px solid #e7e4df}
+article>*+*{margin:0}
+article>.row:first-child{display:block;font-size:12px}
+article small{display:flex;align-items:center;gap:7px;background:none;padding:0;font-size:14px}
+#demo{background:#ffe1ce;border:none}
+@media(max-width:850px){.overview{grid-template-columns:1fr}article{grid-template-columns:1fr 1fr}#chart{grid-template-columns:34% 1fr;padding:18px;gap:10px}.hero{gap:14px}#chart button{font-size:12px;padding:6px 2px}article .row{gap:4px}article button{padding:7px}nav input{flex:auto}}
+@media(max-width:480px){article{display:block}article>*+*{margin-top:10px}#chart{grid-template-columns:1fr}.donut{width:150px;margin:auto}}

@@ -70,16 +70,21 @@ function validate(r){
 function render(){
   const {balance,categories,total,transfers}=ledger(rows)
   stats([['Expenses',money(total)],['People',balance.size],['Transfers left',transfers.length]])
-  el('payments').disabled=!transfers.length
+  drawChart(categories,total)
+  el('clear').hidden=!category
+  el('clear').textContent=category+' ×' 
   el('insights').innerHTML=`<div class="grid"><aside><h2>Balances</h2>${[...balance].map(([name,n])=>`<div class="row">${safe(name)} <small class="${n<0?'late':''}">${n<0?'Owes':n?'Gets':'Settled'} ${money(Math.abs(n))}</small></div>`).join('')||'<p>Add shared expenses to begin.</p>'}</aside>
   <aside><h2>Settle up</h2>${transfers.map(t=>`<p>${safe(t.from)} → ${safe(t.to)} <b>${money(t.amount)}</b></p>`).join('')||'<p>No transfers needed.</p>'}</aside>
-  <aside><h2>Spending</h2>${[...categories].map(([name,n])=>`<div>${safe(name)} · ${money(n)}<progress max="${total}" value="${n}"></progress></div>`).join('')||'<p>Categories appear here.</p>'}</aside></div>`
-  const matches=rows.filter(r=>[r.title,r.category,r.payer,r.people].join(' ').toLowerCase().includes(el('search').value.toLowerCase()))
-  el('list').innerHTML=matches.sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<article><div class="row"><small>${safe(r.category)}</small>${safe(r.date)}</div>
+  </div>`
+  el('insights').querySelector('aside:last-child').insertAdjacentHTML('beforeend','<button id="payments" class="primary">Record settlement</button>')
+  el('payments').disabled=!transfers.length
+  el('payments').onclick=settle
+  const matches=rows.filter(r=>(!category||r.category===category)&&[r.title,r.category,r.payer,r.people].join(' ').toLowerCase().includes(el('search').value.toLowerCase()))
+  el('list').innerHTML=matches.sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<article><div class="row"><small style="--tag:${palette[r.category]||'#c5ccca'}">${safe(r.category)}</small>${safe(r.date)}</div>
   <h3>${safe(r.title)} · ${money(paise(r))}</h3><p>${safe(r.payer)} ${r.payment?'paid to':'paid for'} ${safe(r.people)}</p>
   ${r.payment?`<button data-remove="${r.id}">Undo payment</button>`:actions(r)}</article>`).join('')||'<p>No matching entries.</p>'
 }
-el('payments').onclick=()=>{
+function settle(){
   const t=ledger(rows).transfers[0]
   if(t&&confirm('Record '+t.from+' paying '+money(t.amount)+' to '+t.to+'? This only updates your ledger.')){
     rows.push({title:'Settlement',date:day(),id:crypto.randomUUID(),payer:t.from,people:t.to,amount:t.amount/100,payment:true,category:'Payment'})
@@ -87,4 +92,24 @@ el('payments').onclick=()=>{
   }
 }
 el('search').oninput=render
+const palette={Food:'#fb744e',Rent:'#72b5e5',Travel:'#9d8bdb',Utilities:'#f5c14e',Other:'#62b99a'}
+let category=''
+function drawChart(categories,total){
+  if(!categories.has(category)) category=''
+  let offset=0
+  const slices=[],legend=[]
+  for(const [name,value] of categories){
+    const size=value/total*100
+    const color=palette[name]
+    slices.push(`<circle pathLength="100" cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="${category===name?21:15}" stroke-dasharray="${size} ${100-size}" stroke-dashoffset="${-offset}" data-cat="${name}" opacity="${category&&category!==name?.35:1}"><title>${name} · ${money(value)}</title></circle>`)
+    legend.push(`<button data-cat="${name}" style="--tag:${color}" aria-pressed="${category===name}">${name}<b>${money(value)}</b></button>`)
+    offset+=size
+  }
+  el('chart').innerHTML=`<div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#eeeae2" stroke-width="15"/>${slices.join('')}</svg><b>${category?Math.round(categories.get(category)/total*100)+'%':categories.size+' types'}</b></div><div><h2>By category</h2>${legend.join('')||'<p>Add a bill to see your spending breakdown.</p>'}</div>`
+}
+el('chart').onclick=e=>{
+  const name=e.target.closest('[data-cat]')?.dataset.cat
+  if(name){category=category===name?'':name;render()}
+}
+el('clear').onclick=()=>{category='';render()}
 start().catch(()=>el('message').textContent='Could not load records. Check the local server.')

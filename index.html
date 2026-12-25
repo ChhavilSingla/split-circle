@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Split Circle</title><link rel="stylesheet" href="style.css">
-<main><header><div><h1>◉ Split Circle</h1><p>Split shared costs, compare spending and settle balances.</p></div>
+<main><header><div><h1><i>◒</i> Split Circle</h1><p></p></div>
 <div><button id="export">Export JSON</button> <button class="primary" id="add">＋ Add expense</button></div></header>
-<section class="hero" id="stats"></section><div id="message" role="alert"></div>
+<div class="overview"><section class="hero" id="stats"></section><section id="chart"></section></div><div id="message" role="alert"></div>
 <div id="insights"></div>
-<nav><input id="search" type="search" placeholder="Search expenses" aria-label="Search expenses"><button id="payments">Record settlement</button></nav>
+<nav><h2>Activity</h2><button id="clear" hidden>All entries ×</button><input id="search" type="search" placeholder="Search expenses" aria-label="Search expenses"></nav>
 <section id="list" class="grid"></section><button id="demo">Load sample expenses</button>
 <footer>Personal workspace · Data stays on this device · Export a copy before clearing browser storage</footer>
 </main><dialog id="modal"><form id="form"><h2>Expense details</h2><label>Description<input name="title" type="text" maxlength="140" required></label>
