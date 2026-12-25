@@ -22,9 +22,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/api/state':
             row = db.execute('SELECT body FROM snapshot WHERE id=1').fetchone()
             return self.send((row[0] if row else 'null').encode())
-        if self.path not in FILES:
+        asset = self.path.partition('?')[0]
+        if asset not in FILES:
             return self.send_error(404)
-        name, mime = FILES[self.path]
+        name, mime = FILES[asset]
         self.send((ROOT / name).read_bytes(), mime)
 
     def do_POST(self):
