@@ -26,9 +26,8 @@ Visit http://127.0.0.1:8080/ exactly. Stop with Ctrl+C. Run one project at a tim
 
 Run `node --test` with Node.js 22 or newer. The GitHub Actions workflow checks Python and JavaScript syntax, runs logic tests and packages static assets. GitHub Pages serves the root of main. The interface is in app.js and the tested domain logic is in logic.js. Built with AI coding assistance. Example prompts are reproducible design exercises.
 
-## Five-person trip
+## Split methods
 
-Choose **Try 5-person trip** for a temporary ledger with nine entries. Exit with **Back to my ledger**. Demo edits disappear on exit or reload.
 
 - List only the participants sharing the bill. Payers can be outside the split.
 - Percentages must sum to 100. Ratio weights are relative. Both accept two decimal places. Leftover paise go to the largest fractional remainders with alphabetical tie-breaking.
@@ -36,4 +35,4 @@ Choose **Try 5-person trip** for a temporary ledger with nine entries. Exit with
 - Enter a negative total for refunds and positive amounts received. Refunds reduce category and overall expense totals.
 - Settle up records an actual person-to-person repayment of any amount. It updates balances without affecting spending or sending money.
 
-The demo has ₹40,450 net expenses. A receives ₹6,366.66 and D receives ₹5,100. B owes ₹2,283.33, C owes ₹3,483.33 and E owes ₹5,700.
+The five-person test fixture has ₹40,450 net expenses. A receives ₹6,366.66 and D receives ₹5,100. B owes ₹2,283.33, C owes ₹3,483.33 and E owes ₹5,700.

@@ -23,7 +23,6 @@ async function start(){
   }
 }
 function save(){
-  if(personalRows!==null){render();return}
   const body=JSON.stringify(rows)
   localStorage.setItem(key,body)
   render()
@@ -65,7 +64,6 @@ const stats=items=>{
   el('demo').hidden=rows.length>0
 }
 const money=n=>(n/100).toLocaleString('en-IN',{style:'currency',currency:'INR'})
-let personalRows=null
 const modes={equal:'Equal',exact:'Exact',percent:'Percentage',ratio:'Weighted',adjust:'Adjusted'}
 function samples(){
   return [['Groceries','Anu','Anu, Dev, Sam','Food',850],['Metro','Dev','Dev, Sam','Travel',120],['Wi-Fi','Sam','Anu, Dev, Sam','Utilities',699]]
@@ -318,19 +316,4 @@ el('paymentForm').onsubmit=e=>{
   category=''
   el('search').value=''
   save()
-}
-el('trip').onclick=()=>{
-  if(personalRows===null){
-    personalRows=rows
-    rows=tripExample().map(r=>({...r,date:day(),id:crypto.randomUUID()}))
-  }else{
-    rows=personalRows
-    personalRows=null
-  }
-  const demo=personalRows!==null
-  el('trip').textContent=demo?'Back to my ledger':'Try 5-person trip'
-  el('context').textContent=demo?'Trip demo · Changes are temporary':'Your ledger'
-  category=''
-  el('search').value=''
-  render()
 }

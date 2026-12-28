@@ -56,7 +56,25 @@ test('custom categories survive saving and reuse existing capitalization',()=>{
   assert.equal(ledger(saved).categories.get(label),10000)
   assert.equal(categoryLabel('food',[bill]),'Food')
 })
-const {tripExample,checkPayment}=require('./logic')
+function tripExample(){
+  const group='A, B, C, D, E'
+  function bill(title,amount,payer,category,people=group,extra={}){
+    return {title,amount,payer,category,people,...extra}
+  }
+  return [
+    bill('Hotel',18000,'A','Stay'),
+    bill('Airport cab',2400,'B','Travel','A,B,C,D'),
+    bill('Dinner',4350,'C','Food',group,{mode:'exact',exact:[120000,85000,90000,60000,80000]}),
+    bill('Scuba diving',10000,'D','Activities','A,C,D,E',{mode:'percent',parts:[3000,3000,2500,1500]}),
+    bill('Snacks',1000,'E','Food','A,B,C'),
+    bill('Scooter rental',3600,'A, B','Travel','A,B,C,E',{mode:'ratio',parts:[200,100,200,100],payers:[{name:'A',amount:2000},{name:'B',amount:1600}]}),
+    bill('Hotel refund',-1500,'A','Stay',group,{payers:[{name:'A',amount:1500}]}),
+    bill('Lunch',2600,'D','Food',group,{mode:'adjust',parts:[0,10000,0,0,0]}),
+    bill('Settlement',2000,'C','Payment','A',{payment:true})
+  ]
+}
+
+const {checkPayment}=require('./logic')
 const example=tripExample()
 const amounts=[
   [360000,360000,360000,360000,360000],
