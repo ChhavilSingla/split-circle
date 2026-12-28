@@ -23,6 +23,7 @@ async function start(){
   }
 }
 function save(){
+  if(personalRows!==null){render();return}
   const body=JSON.stringify(rows)
   localStorage.setItem(key,body)
   render()
@@ -64,18 +65,20 @@ const stats=items=>{
   el('demo').hidden=rows.length>0
 }
 const money=n=>(n/100).toLocaleString('en-IN',{style:'currency',currency:'INR'})
+let personalRows=null
+const modes={equal:'Equal',exact:'Exact',percent:'Percentage',ratio:'Weighted',adjust:'Adjusted'}
 function samples(){
   return [['Groceries','Anu','Anu, Dev, Sam','Food',850],['Metro','Dev','Dev, Sam','Travel',120],['Wi-Fi','Sam','Anu, Dev, Sam','Utilities',699]]
     .map(([title,payer,people,category,amount])=>({title,payer,people,category,amount,id:crypto.randomUUID(),date:day()}))
 }
 function paymentSummary(r){
   if(r.payment)return safe(r.payer)+' paid to '+safe(r.people)
-  return contributions(r).map(x=>safe(x.name)+' paid '+money(paise(x))).join('<br>')+
-    '<br><small>'+ (r.exact?'Custom':'Equal')+' split · '+safe(r.people)+'</small>'
+  return contributions(r).map(x=>safe(x.name)+(paise(r)<0?' received ':' paid ')+money(paise(x))).join('<br>')+
+    '<br><small>'+ modes[r.mode||(r.exact?'exact':'equal')]+' split · '+safe(r.people)+'</small>'
 }
 function render(){
   const {balance,categories,total,transfers}=ledger(rows)
-  stats([['Expenses',money(total)],['People',balance.size],['Transfers left',transfers.length]])
+  stats([['Net expenses',money(total)],['People',balance.size],['Transfers left',transfers.length]])
   drawChart(categories,total)
   el('clear').hidden=!category
   el('clear').textContent=category+' ×' 
@@ -87,7 +90,7 @@ function render(){
   }
   const matches=rows.filter(r=>(!category||(!r.payment&&r.category===category))&&[r.title,r.category,r.payer,r.people].join(' ').toLowerCase().includes(el('search').value.toLowerCase()))
   el('list').innerHTML=matches.sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<article><div class="row"><small style="--tag:${r.payment?'#c5ccca':categoryColor(r.category)}">${safe(r.category)}</small>${safe(r.date)}</div>
-  <h3>${safe(r.title)} · ${money(paise(r))}</h3><p>${paymentSummary(r)}</p>
+  <h3>${safe(r.title)} · ${money(paise(r))}</h3><div class="breakdown">${paymentSummary(r)}${r.payment?'':`<details><summary>View split</summary>${shares(r).map(s=>`<div class="row"><span>${safe(s.name)}</span><b>${money(s.value)}</b></div>`).join('')}</details>`}</div>
   ${r.payment?`<button data-remove="${r.id}">Undo payment</button>`:actions(r)}</article>`).join('')||'<p>No matching entries.</p>'
 }
 function settle(index){
@@ -108,16 +111,17 @@ function categoryColor(name){
 let category=''
 function drawChart(categories,total){
   if(!categories.has(category)) category=''
+  const positive=[...categories.values()].reduce((n,v)=>n+Math.max(0,v),0)
   let offset=0
   const slices=[],legend=[]
   for(const [name,value] of categories){
-    const size=value/total*100
+    const size=positive?Math.max(0,value)/positive*100:0
     const color=categoryColor(name)
-    slices.push(`<circle pathLength="100" cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="${category===name?21:15}" stroke-dasharray="${size} ${100-size}" stroke-dashoffset="${-offset}" data-cat="${safe(name)}" opacity="${category&&category!==name?.35:1}"><title>${safe(name)} · ${money(value)}</title></circle>`)
+    if(size) slices.push(`<circle pathLength="100" cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="${category===name?21:15}" stroke-dasharray="${size} ${100-size}" stroke-dashoffset="${-offset}" data-cat="${safe(name)}" opacity="${category&&category!==name?.35:1}"><title>${safe(name)} · ${money(value)}</title></circle>`)
     legend.push(`<button data-cat="${safe(name)}" style="--tag:${color}" aria-pressed="${category===name}">${safe(name)}<b>${money(value)}</b></button>`)
     offset+=size
   }
-  el('chart').innerHTML=`<div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#eeeae2" stroke-width="15"/>${slices.join('')}</svg><b>${category?Math.round(categories.get(category)/total*100)+'%':categories.size+' types'}</b></div><div><h2>By category</h2>${legend.join('')||'<p>Add a bill to see your spending breakdown.</p>'}</div>`
+  el('chart').innerHTML=`<div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#eeeae2" stroke-width="15"/>${slices.join('')}</svg><b>${category?(categories.get(category)<0?'Refund':Math.round(categories.get(category)/(positive||1)*100)+'%'):categories.size+' types'}</b></div><div><h2>By category</h2>${positive!==total?'<p>Ring shows positive category totals only.</p>':''}${legend.join('')||'<p>Add a bill to see your spending breakdown.</p>'}</div>`
 }
 el('chart').onclick=e=>{
   const name=e.target.closest('[data-cat]')?.dataset.cat
@@ -196,16 +200,27 @@ function initBill(row){
   if(row) contributions(row).forEach(x=>addPayer(x.name,x.amount))
   else addPayer()
   autoLast=true
-  el('mode').value=row?.exact?'exact':'equal'
-  refreshBill(row?.exact)
+  el('mode').value=row?.mode||(row?.exact?'exact':'equal')
+  refreshBill(row?.exact||row?.parts)
 }
 function readBill(){
   const payers=payerRows().map(line=>({name:line.children[0].value.trim(),amount:line.children[1].value}))
-  const exact=el('mode').value==='exact'?Array.from(el('custom').querySelectorAll('input'),x=>x.value===''?NaN:cents(x)):null
-  return {amount:form.elements.amount.value,people:form.elements.people.value.trim(),payers,payer:payers.map(x=>x.name).join(', '),exact}
+  const mode=el('mode').value
+  const values=Array.from(el('custom').querySelectorAll('input'),x=>x.value===''?NaN:cents(x))
+  return {amount:form.elements.amount.value,people:form.elements.people.value.trim(),payers,payer:payers.map(x=>x.name).join(', '),
+    mode,exact:mode==='exact'?values:null,parts:['equal','exact'].includes(mode)?null:values}
 }
 function refreshBill(saved){
-  const lines=payerRows(), cost=cents(form.elements.amount)
+  const lines=payerRows(), cost=Math.abs(cents(form.elements.amount))
+  const refund=Number(form.elements.amount.value)<0
+  el('who').textContent=refund?'Who received the refund?':'Who paid?'
+  el('another').textContent=refund?'＋ Add recipient':'＋ Add payer'
+  el('include').textContent=refund?'Include all recipients':'Include all payers'
+  lines.forEach(line=>{
+    line.children[0].setAttribute('aria-label',refund?'Recipient name':'Payer name')
+    line.children[1].setAttribute('aria-label',refund?'Received amount in rupees':'Paid amount in rupees')
+    line.children[1].placeholder=refund?'₹ Received':'₹ Paid'
+  })
   let left=cost
   lines.forEach((line,i)=>{
     const [,input,remove]=line.children
@@ -218,18 +233,30 @@ function refreshBill(saved){
   el('funded').className=left?'warning':''
   const names=members(form.elements.people.value)
   const custom=el('custom')
+  const mode=el('mode').value
+  const changed=custom.dataset.mode!==mode
+  custom.dataset.mode=mode
+  el('guide').textContent={
+    equal:'Only the listed people share this amount.',
+    exact:'Enter each person’s share in rupees.',
+    percent:'Enter percentages totalling 100.',
+    ratio:'Use weights such as 2, 1, 2, 1. A zero share excludes that person.',
+    adjust:'Enter extras or discounts in ₹. The remainder is shared equally.'
+  }[mode]
   const prior=Array.from(custom.querySelectorAll('input'))
   if(el('mode').value==='equal')custom.replaceChildren()
-  else if(names.length!==prior.length||names.some((n,i)=>prior[i].dataset.member!==n)){
-    const old=new Map(prior.map(x=>[x.dataset.member,x.value]))
+  else if(changed||names.length!==prior.length||names.some((n,i)=>prior[i].dataset.member!==n)){
+    const old=new Map((changed?[]:prior).map(x=>[x.dataset.member,x.value]))
     custom.replaceChildren()
     names.forEach((name,i)=>{
       const label=document.createElement('label')
-      label.textContent=name+' · ₹'
+      label.textContent=name+' · '+({percent:'%',ratio:'shares'}[mode]||'₹')
       const field=document.createElement('input')
       Object.assign(field,{type:'number',min:'0',step:'0.01',required:true,inputMode:'decimal'})
+      if(mode==='adjust')field.removeAttribute('min')
+      field.max=mode==='percent'?'100':'9999999'
       field.dataset.member=name
-      field.value=saved?fixed(saved[i]):old.get(name)??''
+      field.value=saved?fixed(saved[i]):old.get(name)??(mode==='adjust'?'0':mode==='ratio'?'1':'')
       label.append(field)
       custom.append(label)
     })
@@ -237,6 +264,11 @@ function refreshBill(saved){
   const bill=readBill(),error=checkBill(bill)
   const preview=el('preview')
   if(error){
+    if(mode==='percent'&&error.startsWith('Percentages')){
+      const sum=bill.parts.reduce((n,v)=>n+(v||0),0)
+      preview.textContent=fixed(sum)+'% assigned · '+error
+      return
+    }
     const diff=cost-(bill.exact||[]).reduce((s,v)=>s+(v||0),0)
     preview.textContent=error==='Shares must match the bill.'&&diff?
       money(Math.abs(diff))+(diff>0?' left to split':' over the total'):error
@@ -254,7 +286,7 @@ el('another').onclick=()=>{
   person.focus()
 }
 el('even').onclick=()=>{
-  const lines=payerRows(),cost=cents(form.elements.amount)
+  const lines=payerRows(),cost=Math.abs(cents(form.elements.amount))
   lines.forEach((r,i)=>r.children[1].value=fixed(Math.floor(cost/lines.length)+(i<cost%lines.length?1:0)))
   autoLast=true
   refreshBill()
@@ -266,3 +298,39 @@ el('include').onclick=()=>{
 }
 form.addEventListener('input',()=>refreshBill())
 form.addEventListener('change',()=>refreshBill())
+
+el('direct').onclick=()=>{
+  const payment=el('paymentForm')
+  payment.reset()
+  payment.elements.when.value=day()
+  el('transfer').showModal()
+}
+el('back').onclick=()=>el('transfer').close()
+el('paymentForm').onsubmit=e=>{
+  e.preventDefault()
+  const fields=e.target.elements
+  const payer=fields.sender.value.trim(),people=fields.recipient.value.trim()
+  const error=checkPayment(payer,people,cents(fields.sum))
+  if(error)return alert(error)
+  rows.push({id:crypto.randomUUID(),date:fields.when.value,title:'Settlement',category:'Payment',
+    amount:fields.sum.value,payer,people,payment:true})
+  el('transfer').close()
+  category=''
+  el('search').value=''
+  save()
+}
+el('trip').onclick=()=>{
+  if(personalRows===null){
+    personalRows=rows
+    rows=tripExample().map(r=>({...r,date:day(),id:crypto.randomUUID()}))
+  }else{
+    rows=personalRows
+    personalRows=null
+  }
+  const demo=personalRows!==null
+  el('trip').textContent=demo?'Back to my ledger':'Try 5-person trip'
+  el('context').textContent=demo?'Trip demo · Changes are temporary':'Your ledger'
+  category=''
+  el('search').value=''
+  render()
+}

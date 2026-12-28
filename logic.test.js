@@ -56,3 +56,39 @@ test('custom categories survive saving and reuse existing capitalization',()=>{
   assert.equal(ledger(saved).categories.get(label),10000)
   assert.equal(categoryLabel('food',[bill]),'Food')
 })
+const {tripExample,checkPayment}=require('./logic')
+const example=tripExample()
+const amounts=[
+  [360000,360000,360000,360000,360000],
+  [60000,60000,60000,60000],
+  [120000,85000,90000,60000,80000],
+  [300000,300000,250000,150000],
+  [33334,33333,33333],
+  [120000,60000,120000,60000],
+  [-30000,-30000,-30000,-30000,-30000],
+  [50000,60000,50000,50000,50000]
+]
+amounts.forEach((expected,i)=>test(example[i].title+' per-person amounts',()=>{
+  assert.equal(checkBill(example[i]),'')
+  assert.deepEqual(shares(example[i]).map(s=>s.value),expected)
+  assert.equal([...ledger([example[i]]).balance.values()].reduce((a,b)=>a+b),0)
+}))
+test('C to A payment changes balances but not net spending',()=>{
+  const result=ledger(example),before=ledger(example.slice(0,-1))
+  assert.equal(result.total,4045000)
+  assert.equal(result.total,before.total)
+  assert.equal(result.balance.get('a'),before.balance.get('a')-200000)
+  assert.equal(result.balance.get('c'),before.balance.get('c')+200000)
+  assert.deepEqual(Object.fromEntries(result.balance),{a:636666,b:-228333,c:-348333,d:510000,e:-570000})
+  assert.equal(result.categories.get('Stay'),1650000)
+})
+test('invalid percentages, ratios, discounts and self payments rejected',()=>{
+  assert.ok(checkBill({...example[3],parts:[1,2,3,4]}))
+  assert.ok(checkBill({...example[5],parts:[0,0,0,0]}))
+  assert.ok(checkBill({...example[7],parts:[-999999,0,0,0,0]}))
+  assert.ok(checkPayment('A',' a ',10))
+  assert.equal(checkPayment('C','A',200000),'')
+})
+test('weighted odd paise go to the largest remainder',()=>{
+  assert.deepEqual(shares({...example[5],amount:0.02}).map(s=>s.value),[1,0,1,0])
+})
