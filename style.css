@@ -86,3 +86,18 @@ header>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
 #calculator output{float:right;color:#99401f}
 #calculator input[type=range]{accent-color:#ba4626;cursor:pointer;padding:0;height:24px}
 #useBill{width:100%;margin:14px 0}
+#modal{width:min(590px,96vw);max-height:94dvh;overflow:auto}
+#modal fieldset{min-width:0;margin:14px 0;border:1px solid #e4dbcb;border-radius:18px;padding:12px;background:#fffaf2}
+#modal legend{font-weight:700}
+.payerLine{display:grid;grid-template-columns:1.25fr 1fr 38px;gap:6px;margin-bottom:9px}
+.payerLine button,.payerLine input{width:100%;padding:10px;margin:0}
+.payerLine input:read-only{background:#eeeae0}
+#funded{margin-top:10px;font-weight:600;color:#176349}
+#funded.warning{color:#a23518}
+#preview{background:#e6f3ed;border-radius:15px;padding:14px;margin-top:14px;font-size:14px}
+.net{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;padding:7px 0;overflow-wrap:anywhere;border-bottom:1px solid #18392418}
+.net span:last-child{text-align:right}
+#custom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-wrap:anywhere}
+#custom label{margin-bottom:0}
+#modal .row:last-child{position:sticky;bottom:0;background:white;padding:10px 0}
+#list article p small{display:block;color:#68645e}

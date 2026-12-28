@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Split Circle</title><link rel="stylesheet" href="style.css?v=3">
+<title>Split Circle</title><link rel="stylesheet" href="style.css?v=4">
 <main><header><div><h1><i>◒</i> Split Circle</h1><p></p></div>
 <div><button id="simulate">Split calculator</button> <button id="export">Export JSON</button> <button class="primary" id="add">＋ Add expense</button></div></header>
 <div class="overview"><section class="hero" id="stats"></section><section id="chart"></section></div><div id="message" role="alert"></div>
@@ -10,8 +10,14 @@
 <footer>Personal workspace · Data stays on this device · Export a copy before clearing browser storage</footer>
 </main><dialog id="modal"><form id="form"><h2>Expense details</h2><label>Description<input name="title" type="text" maxlength="140" required></label>
 <label>Amount in ₹<input name="amount" type="number" min="0.01" max="9999999" step="0.01" required></label>
-<label>Paid by<input name="payer" type="text" maxlength="140" required></label>
+<fieldset><legend>Who paid?</legend>
+<div id="payers"></div>
+<div class="row"><button type="button" id="another">＋ Add payer</button><button type="button" id="even">Divide equally</button></div>
+<p id="funded" role="status"></p></fieldset>
 <label>Split between (comma-separated names)<input name="people" type="text" maxlength="140" required></label>
+<div class="row"><button type="button" id="include">Include all payers</button>
+<select id="mode" aria-label="Split method"><option value="equal">Equal shares</option><option value="exact">Exact amounts</option></select></div>
+<div id="custom"></div><div id="preview" aria-live="polite"></div>
 <label>Category<select name="category"><option>Food</option><option>Travel</option><option>Rent</option><option>Utilities</option><option>Other</option></select></label>
 <label>Date<input name="date" type="date" maxlength="140" required></label>
 
@@ -26,4 +32,4 @@
 <label class="step">Tip <output id="rate"></output><input id="tip" type="range" min="0" max="30" value="0"></label>
 <p id="breakdown" aria-live="polite"></p><button id="useBill" class="primary">Use total in a new expense →</button>
 <p>Preview only. Enter names and save to update the ledger.</p></dialog>
-<script src="logic.js"></script><script async src="https://cdn.jsdelivr.net/gh/greensock/GSAP@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script><script src="app.js?v=3"></script></html>
+<script src="logic.js?v=4"></script><script async src="https://cdn.jsdelivr.net/gh/greensock/GSAP@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script><script src="app.js?v=4"></script></html>

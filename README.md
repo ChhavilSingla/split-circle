@@ -2,9 +2,9 @@
 
 [Live demo](https://chhavilsingla.github.io/split-circle/)
 
-Track a shared flat or trip in rupees. Enter one payer and a comma-separated list of people sharing each bill. Include the payer if they also share the cost. Use unique nicknames. Names ignore case and surrounding spaces. The workspace represents one group.
+Track a shared flat or trip in rupees. Enter the full bill and use Add payer for each contribution. The last payer covers the remainder automatically until you edit that amount. Divide equally allocates odd paise in row order. Enter the people sharing the cost separately or use Include all payers. Choose equal shares or enter exact amounts. Both sides must match the total. The preview shows only this bill, while the dashboard nets all expenses and settlements. Older single-payer records still work. Exact shares are stored in integer paise in alphabetical participant order. Use unique nicknames. Names ignore case and surrounding spaces. The workspace represents one group.
 
-Amounts are rounded to integer paise. Alphabetically earlier participants absorb any indivisible remainder. The ledger credits payers, debits participants, then matches debtors and creditors until balances reach zero. This greedy method does not guarantee the fewest transfers. Record settlement confirms the first suggested payment and recalculates balances without increasing spending. It never moves money. Undo payment removes an incorrect settlement.
+Amounts are rounded to integer paise. Alphabetically earlier participants absorb any indivisible remainder. The ledger credits payers, debits participants, then matches debtors and creditors until balances reach zero. This greedy method does not guarantee the fewest transfers. Record payment confirms the selected transfer and recalculates balances without increasing spending. It never moves money. Undo payment removes an incorrect settlement.
 
 ### Example development prompt
 

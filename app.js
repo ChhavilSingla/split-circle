@@ -37,12 +37,15 @@ function openEditor(row){
   form.reset()
   form.elements.date.value=day()
   if(row) for(const field of form.elements) if(field.name) field.value=row[field.name]
+  initBill(row)
   el('modal').showModal()
+  el('modal').scrollTop=0
 }
 form.onsubmit=e=>{
   e.preventDefault()
   const data=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
-  const error=validate(data)
+  Object.assign(data,readBill())
+  const error=!data.title?'Enter a description.':checkBill(data)
   if(error) return alert(error)
   if(editing) Object.assign(editing,data)
   else rows.push({...data,id:crypto.randomUUID()})
@@ -64,8 +67,10 @@ function samples(){
   return [['Groceries','Anu','Anu, Dev, Sam','Food',850],['Metro','Dev','Dev, Sam','Travel',120],['Wi-Fi','Sam','Anu, Dev, Sam','Utilities',699]]
     .map(([title,payer,people,category,amount])=>({title,payer,people,category,amount,id:crypto.randomUUID(),date:day()}))
 }
-function validate(r){
-  if(!r.title||!r.payer||r.payer.includes(',')||!members(r.people).length||!(paise(r)>0)) return 'Enter a title, one payer, a positive cost and at least one participant.'
+function paymentSummary(r){
+  if(r.payment)return safe(r.payer)+' paid to '+safe(r.people)
+  return contributions(r).map(x=>safe(x.name)+' paid '+money(paise(x))).join('<br>')+
+    '<br><small>'+ (r.exact?'Custom':'Equal')+' split · '+safe(r.people)+'</small>'
 }
 function render(){
   const {balance,categories,total,transfers}=ledger(rows)
@@ -74,18 +79,18 @@ function render(){
   el('clear').hidden=!category
   el('clear').textContent=category+' ×' 
   el('insights').innerHTML=`<div class="grid"><aside><h2>Balances</h2>${[...balance].map(([name,n])=>`<div class="row">${safe(name)} <small class="${n<0?'late':''}">${n<0?'Owes':n?'Gets':'Settled'} ${money(Math.abs(n))}</small></div>`).join('')||'<p>Add shared expenses to begin.</p>'}</aside>
-  <aside><h2>Settle up</h2>${transfers.map(t=>`<p>${safe(t.from)} → ${safe(t.to)} <b>${money(t.amount)}</b></p>`).join('')||'<p>No transfers needed.</p>'}</aside>
+  <aside><h2>Settle up</h2>${transfers.map((t,i)=>`<div class="row"><span>${safe(t.from)} → ${safe(t.to)} · <b>${money(t.amount)}</b></span><button data-settle="${i}">Record payment</button></div>`).join('')||'<p>No transfers needed.</p>'}</aside>
   </div>`
-  el('insights').querySelector('aside:last-child').insertAdjacentHTML('beforeend','<button id="payments" class="primary">Record settlement</button>')
-  el('payments').disabled=!transfers.length
-  el('payments').onclick=settle
+  el('insights').onclick=e=>{
+    if(e.target.dataset.settle!==undefined)settle(Number(e.target.dataset.settle))
+  }
   const matches=rows.filter(r=>(!category||r.category===category)&&[r.title,r.category,r.payer,r.people].join(' ').toLowerCase().includes(el('search').value.toLowerCase()))
   el('list').innerHTML=matches.sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<article><div class="row"><small style="--tag:${palette[r.category]||'#c5ccca'}">${safe(r.category)}</small>${safe(r.date)}</div>
-  <h3>${safe(r.title)} · ${money(paise(r))}</h3><p>${safe(r.payer)} ${r.payment?'paid to':'paid for'} ${safe(r.people)}</p>
+  <h3>${safe(r.title)} · ${money(paise(r))}</h3><p>${paymentSummary(r)}</p>
   ${r.payment?`<button data-remove="${r.id}">Undo payment</button>`:actions(r)}</article>`).join('')||'<p>No matching entries.</p>'
 }
-function settle(){
-  const t=ledger(rows).transfers[0]
+function settle(index){
+  const t=ledger(rows).transfers[index]
   if(t&&confirm('Record '+t.from+' paying '+money(t.amount)+' to '+t.to+'? This only updates your ledger.')){
     rows.push({title:'Settlement',date:day(),id:crypto.randomUUID(),payer:t.from,people:t.to,amount:t.amount/100,payment:true,category:'Payment'})
     save()
@@ -152,5 +157,105 @@ el('useBill').onclick=()=>{
   el('calculator').close()
   openEditor()
   form.elements.amount.value=(estimate/100).toFixed(2)
+  refreshBill()
   form.elements.people.placeholder='Enter '+el('size').value+' names, separated by commas'
 }
+
+// Contributions are independent from the participants who owe shares.
+const payerRows=()=>Array.from(el('payers').children)
+const fixed=value=>(value/100).toFixed(2)
+const cents=input=>Math.round(Number(input.value)*100)
+let autoLast=true
+function addPayer(name='',amount=''){
+  const row=document.createElement('div')
+  row.className='payerLine'
+  row.innerHTML='<input aria-label="Payer name" placeholder="Name" required maxlength="140"><input type="number" aria-label="Paid amount in rupees" placeholder="₹ Paid" min=".01" step=".01" required inputmode="decimal"><button type="button" aria-label="Remove payer">×</button>'
+  const [person,paid,remove]=row.children
+  person.value=name
+  paid.value=amount
+  paid.oninput=()=>{if(row===el('payers').lastElementChild)autoLast=false}
+  remove.onclick=()=>{
+    row.remove()
+    autoLast=true
+    refreshBill()
+  }
+  el('payers').append(row)
+  return person
+}
+function initBill(row){
+  el('payers').replaceChildren()
+  el('custom').replaceChildren()
+  form.elements.people.placeholder='Anu, Dev, Sam'
+  if(row) contributions(row).forEach(x=>addPayer(x.name,x.amount))
+  else addPayer()
+  autoLast=true
+  el('mode').value=row?.exact?'exact':'equal'
+  refreshBill(row?.exact)
+}
+function readBill(){
+  const payers=payerRows().map(line=>({name:line.children[0].value.trim(),amount:line.children[1].value}))
+  const exact=el('mode').value==='exact'?Array.from(el('custom').querySelectorAll('input'),x=>x.value===''?NaN:cents(x)):null
+  return {amount:form.elements.amount.value,people:form.elements.people.value.trim(),payers,payer:payers.map(x=>x.name).join(', '),exact}
+}
+function refreshBill(saved){
+  const lines=payerRows(), cost=cents(form.elements.amount)
+  let left=cost
+  lines.forEach((line,i)=>{
+    const [,input,remove]=line.children
+    remove.disabled=lines.length===1
+    input.readOnly=lines.length===1
+    if(i===lines.length-1&&(autoLast||lines.length===1))input.value=left>0?fixed(left):''
+    left-=cents(input)
+  })
+  el('funded').textContent=!cost?'Enter a total to begin.':left>0?money(left)+' still to assign':left<0?money(-left)+' over the bill':money(cost)+' covered ✓'
+  el('funded').className=left?'warning':''
+  const names=members(form.elements.people.value)
+  const custom=el('custom')
+  const prior=Array.from(custom.querySelectorAll('input'))
+  if(el('mode').value==='equal')custom.replaceChildren()
+  else if(names.length!==prior.length||names.some((n,i)=>prior[i].dataset.member!==n)){
+    const old=new Map(prior.map(x=>[x.dataset.member,x.value]))
+    custom.replaceChildren()
+    names.forEach((name,i)=>{
+      const label=document.createElement('label')
+      label.textContent=name+' · ₹'
+      const field=document.createElement('input')
+      Object.assign(field,{type:'number',min:'0',step:'0.01',required:true,inputMode:'decimal'})
+      field.dataset.member=name
+      field.value=saved?fixed(saved[i]):old.get(name)??''
+      label.append(field)
+      custom.append(label)
+    })
+  }
+  const bill=readBill(),error=checkBill(bill)
+  const preview=el('preview')
+  if(error){
+    const diff=cost-(bill.exact||[]).reduce((s,v)=>s+(v||0),0)
+    preview.textContent=error==='Shares must match the bill.'&&diff?
+      money(Math.abs(diff))+(diff>0?' left to split':' over the total'):error
+    return
+  }
+  const {balance}=ledger([bill])
+  const owed=new Map(shares(bill).map(s=>[s.name,s.value]))
+  preview.innerHTML='<b>This bill only</b><div class="net"><span>Person</span><span>Share</span><span>Balance</span></div>'+
+    Array.from(balance,([name,value])=>`<div class="net"><strong>${safe(name)}</strong><span>${money(owed.get(name)||0)}</span><span>${value===0?'Settled':(value>0?'Gets ':'Owes ')+money(Math.abs(value))}</span></div>`).join('')
+}
+el('another').onclick=()=>{
+  const person=addPayer()
+  autoLast=true
+  refreshBill()
+  person.focus()
+}
+el('even').onclick=()=>{
+  const lines=payerRows(),cost=cents(form.elements.amount)
+  lines.forEach((r,i)=>r.children[1].value=fixed(Math.floor(cost/lines.length)+(i<cost%lines.length?1:0)))
+  autoLast=true
+  refreshBill()
+}
+el('include').onclick=()=>{
+  const field=form.elements.people
+  field.value=members([field.value,...readBill().payers.map(x=>x.name)].join(',')).join(', ')
+  refreshBill()
+}
+form.addEventListener('input',()=>refreshBill())
+form.addEventListener('change',()=>refreshBill())
