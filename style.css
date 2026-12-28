@@ -137,3 +137,8 @@ time{display:block;color:#68645e;font-size:12px}
 .entry button{margin-top:10px}
 #more{margin:0 auto;display:block}
 @media(max-width:650px){#recap{grid-template-columns:repeat(2,minmax(0,1fr))}#insights aside{padding:16px}.entry summary b,.account small{max-width:55%}}
+
+.donut b{width:58%;text-align:center;font-size:clamp(15px,1.5vw,20px);line-height:1.25;font-variant-numeric:tabular-nums}
+.donut b span{display:block;margin-top:3px;font-size:12px;color:#595750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chart circle.previewing{stroke-width:21;opacity:1}
+#chart button.previewing{background:#f3f0e9}

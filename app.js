@@ -14,13 +14,7 @@ async function start(){
   el('add').onclick=()=>openEditor()
   el('demo').onclick=()=>{rows=samples();save()}
   el('cancel').onclick=()=>el('modal').close()
-  el('export').onclick=()=>{
-    const link=document.createElement('a')
-    link.download=key+'.json'
-    link.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}))
-    link.click()
-    setTimeout(()=>URL.revokeObjectURL(link.href),1000)
-  }
+
 }
 function save(){
   const body=JSON.stringify(rows)
@@ -30,7 +24,7 @@ function save(){
     const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body})
     if(!r.ok) throw Error()
     el('message').textContent=''
-  }).catch(()=>el('message').textContent='Database save failed. Browser copy retained. Export before reloading.')
+  }).catch(()=>el('message').textContent='Database save failed. Browser copy retained.')
 }
 function showCategory(){
   const custom=el('kind').value==='custom'
@@ -155,16 +149,39 @@ let category=''
 function drawChart(categories,total){
   if(!categories.has(category)) category=''
   const positive=[...categories.values()].reduce((n,v)=>n+Math.max(0,v),0)
+  const percent=name=>{
+    const amount=categories.get(name)
+    if(amount<0)return 'Refund'
+    const share=positive?amount/positive*100:0
+    return share>0&&share<0.05?'<0.1%':Number(share.toFixed(1))+'%'
+  }
   let offset=0
   const slices=[],legend=[]
   for(const [name,value] of categories){
     const size=positive?Math.max(0,value)/positive*100:0
     const color=categoryColor(name)
-    if(size) slices.push(`<circle pathLength="100" cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="${category===name?21:15}" stroke-dasharray="${size} ${100-size}" stroke-dashoffset="${-offset}" data-cat="${safe(name)}" opacity="${category&&category!==name?.35:1}"><title>${safe(name)} · ${money(value)}</title></circle>`)
-    legend.push(`<button data-cat="${safe(name)}" style="--tag:${color}" aria-pressed="${category===name}">${safe(name)}<b>${money(value)}</b></button>`)
+    if(size) slices.push(`<circle pathLength="100" cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="${category===name?21:15}" stroke-dasharray="${size} ${100-size}" stroke-dashoffset="${-offset}" data-cat="${safe(name)}" opacity="${category&&category!==name?.35:1}"> <title>${safe(name)} · ${safe(percent(name))} · ${money(value)}</title></circle>`)
+    legend.push(`<button data-cat="${safe(name)}" aria-label="${safe(name)} ${money(value)} · ${safe(percent(name))}" style="--tag:${color}" aria-pressed="${category===name}">${safe(name)}<b>${money(value)}</b></button>`)
     offset+=size
   }
-  el('chart').innerHTML=`<div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#eeeae2" stroke-width="15"/>${slices.join('')}</svg><b>${category?(categories.get(category)<0?'Refund':Math.round(categories.get(category)/(positive||1)*100)+'%'):categories.size+' types'}</b></div><div><h2>By category</h2>${positive!==total?'<p>Ring shows positive category totals only.</p>':''}${legend.join('')||'<p>Add a bill to see your spending breakdown.</p>'}</div>`
+  el('chart').innerHTML=`<div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#eeeae2" stroke-width="15"/>${slices.join('')}</svg><b></b></div><div><h2>By category</h2>${positive!==total?'<p>Ring shows positive category totals only.</p>':''}${legend.join('')||'<p>Add a bill to see your spending breakdown.</p>'}</div>`
+  const chart=el('chart'), center=chart.querySelector('.donut b')
+  function preview(target){
+    const hovered=target?.closest?.('[data-cat]')?.dataset.cat
+    const name=hovered||category
+    center.textContent=name?percent(name):categories.size+' types'
+    if(name){
+      const caption=document.createElement('span')
+      caption.textContent=name
+      center.append(caption)
+    }
+    for(const item of chart.querySelectorAll('[data-cat]')){
+      item.classList.toggle('previewing',item.dataset.cat===hovered)
+    }
+  }
+  chart.onmouseover=chart.onfocusin=e=>preview(e.target)
+  chart.onmouseout=chart.onfocusout=e=>preview(chart.contains(e.relatedTarget)?e.relatedTarget:null)
+  preview(null)
 }
 el('chart').onclick=e=>{
   const name=e.target.closest('[data-cat]')?.dataset.cat

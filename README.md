@@ -12,7 +12,7 @@ Split ₹100 between three participants without losing a paise. Show that the le
 
 ## Running the app
 
-The responsive HTML, CSS and JavaScript demo uses localStorage. Try the sample data in an empty workspace. Edit or remove individual entries and export JSON for an offline record. There is no import or cross-device sync.
+The responsive HTML, CSS and JavaScript demo uses localStorage. Try the sample data in an empty workspace. Edit or remove individual entries. There is no import or cross-device sync.
 
 For the optional Python 3 and SQLite version, clone or download the repository, open its folder in a terminal and run:
 
@@ -39,6 +39,6 @@ The five-person test fixture has ₹40,450 net expenses. A receives ₹6,366.66 
 
 ## Reading the dashboard
 
-- Activity groups the latest five entries under totals for all matching records. Search or select a chart category to narrow the totals. Expand an entry to see shares and actions, or show all entries for the full history.
+- Activity groups the latest five entries under totals for all matching records. Hover over a slice or focus a category to preview its percentage of the ring. Search or select a chart category to narrow the totals. Expand an entry to see shares and actions, or show all entries for the full history.
 - Select Custom in the Category menu to type a label. Existing labels are retained when editing.
 - Select a name in Balances for the individual bills, refunds, payments and suggested transfers. The outstanding balance equals net contributions minus net shares plus payments sent minus payments received. A positive balance means the member should receive money. Search filters only affect Activity.
