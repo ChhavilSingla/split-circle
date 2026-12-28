@@ -16,7 +16,9 @@ async function start(){
   el('cancel').onclick=()=>el('modal').close()
 
 }
+let cloudSession=null
 function save(){
+  if(cloudSession)return cloudSession.commit(rows)
   const body=JSON.stringify(rows)
   localStorage.setItem(key,body)
   render()
@@ -56,7 +58,13 @@ form.onsubmit=e=>{
   Object.assign(data,readBill())
   const error=!data.title?'Enter a description.':checkBill(data)
   if(error) return alert(error)
-  if(editing) Object.assign(editing,data)
+  if(editing){
+    const index=rows.findIndex(r=>r.id===editing.id)
+    if(index<0||JSON.stringify(rows[index])!==JSON.stringify(editing)){
+      return alert('This entry changed on another device. Close and reopen it to see the latest version.')
+    }
+    rows[index]={...editing,...data}
+  }
   else rows.push({...data,id:crypto.randomUUID()})
   el('modal').close()
   save()
@@ -69,7 +77,7 @@ document.addEventListener('click',e=>{
 const actions=r=>`<div class="row"><button data-edit="${r.id}">Edit</button><button data-remove="${r.id}">Remove</button></div>`
 const stats=items=>{
   el('stats').innerHTML=items.map(([label,value])=>`<div>${label}<b>${value}</b></div>`).join('')
-  el('demo').hidden=rows.length>0
+  el('demo').hidden=!!cloudSession||rows.length>0
 }
 const money=n=>(n/100).toLocaleString('en-IN',{style:'currency',currency:'INR'})
 const modes={equal:'Equal',exact:'Exact',percent:'Percentage',ratio:'Weighted',adjust:'Adjusted'}

@@ -8,6 +8,10 @@ ROOT = Path(__file__).resolve().parent
 FILES = {'/': ('index.html','text/html'), '/style.css': ('style.css','text/css'),
          '/app.js': ('app.js','text/javascript'), '/logic.js': ('logic.js','text/javascript')}
 
+for name in ('mobile.js','cloud.js','sw.js','icon-192.png','icon-512.png','manifest.webmanifest'):
+    mime = {'js':'text/javascript','png':'image/png','webmanifest':'application/manifest+json'}
+    FILES['/'+name] = (name,mime[name.split('.')[-1]])
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, data, mime='application/json'):
         self.send_response(200)

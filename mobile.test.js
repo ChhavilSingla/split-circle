@@ -1,0 +1,52 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const vm=require('node:vm')
+const {entryDiff}=require('./cloud')
+test('edits, removals and additions only touch changed entries',()=>{
+  const a={id:'a',amount:50},b={id:'b',amount:5},c={id:'c'},d={id:'d'}
+  const edited={...b,amount:30}
+  assert.deepEqual(entryDiff([a,b,c],[a,edited,d]),[
+    {id:'b',before:JSON.stringify(b),after:JSON.stringify(edited)},
+    {id:'c',before:JSON.stringify(c),after:undefined},
+    {id:'d',before:undefined,after:JSON.stringify(d)}
+  ])
+  assert.deepEqual(entryDiff([a,b],[b,a]),[])
+})
+test('standalone manifest and PNG sizes',()=>{
+  const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest'))
+  assert.equal(manifest.display,'standalone')
+  assert.equal(manifest.start_url,'./')
+  for(const icon of manifest.icons){
+    const png=fs.readFileSync(icon.src)
+    assert.equal(icon.sizes,png.readUInt32BE(16)+'x'+png.readUInt32BE(20))
+  }
+})
+test('offline shell covers subpath launch and excludes all private traffic',async()=>{
+  const base='https://example.org/split-circle/'
+  const events={},stored=new Set()
+  const cache={addAll:files=>files.forEach(({url})=>{
+    assert.ok(url.startsWith(base))
+    assert.ok(fs.existsSync(url.slice(base.length).split('?')[0]||'index.html'))
+    stored.add(url)
+  }),match:url=>stored.has(url)?url:null}
+  const self={location:{href:base+'sw.js'},addEventListener:(key,handler)=>events[key]=handler}
+  vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{self,Request,URL,Response,caches:{open:async()=>cache},fetch:async()=>{throw Error('offline')}})
+  let result
+  events.install({waitUntil:p=>result=p})
+  await result
+  const request=(url,mode='cors')=>{
+    let response
+    events.fetch({request:{url,mode,method:'GET'},respondWith:p=>response=p})
+    return response
+  }
+  assert.equal(await request(base+'?launch=1','navigate'),base)
+  const html=fs.readFileSync('index.html','utf8')
+  for(const [,file] of html.matchAll(/(?:src|href)="((?:[\w.-]+|\.\/)[^":]*?)"/g)){
+    const url=new URL(file,base).href
+    assert.equal(await request(url),url)
+  }
+  assert.equal(request(base+'api/state'),undefined)
+  assert.equal(request('https://firestore.googleapis.com/'),undefined)
+  assert.equal(request('https://example.org/other/','navigate'),undefined)
+})

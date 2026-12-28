@@ -142,3 +142,30 @@ time{display:block;color:#68645e;font-size:12px}
 .donut b span{display:block;margin-top:3px;font-size:12px;color:#595750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chart circle.previewing{stroke-width:21;opacity:1}
 #chart button.previewing{background:#f3f0e9}
+
+#installHelp p{margin:16px 0}
+#offlineStatus{font-size:12px}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+dialog{max-height:92dvh;overscroll-behavior:contain}
+@media(pointer:coarse),(max-width:820px){
+  button,select,input,summary{min-height:44px;touch-action:manipulation}
+  input,select{font-size:16px}
+  #chart button{font-size:14px}
+  dialog{padding:16px}
+  #modal .row:last-child{bottom:-16px}
+}
+@media(max-width:600px){
+  header>div:last-child{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+  header #install[hidden]~#add{grid-column:1/-1}
+  header button,header button.primary{padding:10px 4px;font-size:14px}
+  #insights .grid{grid-template-columns:1fr}
+  .overview,.hero{grid-template-columns:minmax(0,1fr)}
+  .hero{grid-template-columns:repeat(2,minmax(0,1fr));padding:20px}
+  #preview{padding:10px}
+  .net{font-size:13px}
+  .payerLine{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 44px}
+  .row>*{min-width:0}
+}
+#account{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;padding:14px 18px;border-radius:20px;background:white}
+#account>div{flex:1 1 190px;min-width:0;overflow-wrap:anywhere}
+#login{background:#282723;color:white}

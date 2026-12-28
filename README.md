@@ -42,3 +42,13 @@ The five-person test fixture has ₹40,450 net expenses. A receives ₹6,366.66 
 - Activity groups the latest five entries under totals for all matching records. Hover over a slice or focus a category to preview its percentage of the ring. Search or select a chart category to narrow the totals. Expand an entry to see shares and actions, or show all entries for the full history.
 - Select Custom in the Category menu to type a label. Existing labels are retained when editing.
 - Select a name in Balances for the individual bills, refunds, payments and suggested transfers. The outstanding balance equals net contributions minus net shares plus payments sent minus payments received. A positive balance means the member should receive money. Search filters only affect Activity.
+
+## Phone and tablet
+
+Open the live site in Chrome on Android, choose Install app and follow the prompt. On iOS use Safari → Share → Add to Home Screen. Launch online once and wait for “App ready offline”. The service worker caches only public files under this app's path. Bump the cache name and shell asset URLs together when releasing changes.
+
+## Google sync deployment
+
+The public build runs in local mode until Firebase is configured. The optional Python localhost server remains local. Use a dedicated Firebase project, enable Google in Authentication, register the web app, authorize the hosting domain and create a Firestore database in production mode. Deploy firestore.rules using firebase deploy --only firestore:rules --project YOUR_PROJECT_ID. Verify owner access, anonymous denial and cross-user denial before enabling the UI. Set firebaseConfig in cloud.js to the public Firebase web configuration only. Never commit service account credentials. Use a dedicated trusted origin for account data, since all apps on the same origin share browser storage.
+
+Signed-in mode requires a connection to save. Each account watches its own users/{uid}/entries collection. Transactions compare the previous value to avoid overwriting a concurrent edit. Local records stay separate unless the user confirms copying them. Signing out returns to local records. Copying skips existing IDs, keeps the source and processes up to 400 entries per confirmation.

@@ -10,8 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: python -m py_compile server.py && node --check app.js && node --test
-      - run: mkdir dist && cp index.html style.css app.js logic.js dist/
+      - run: python -m py_compile server.py && node --check app.js && node --check mobile.js && node --check cloud.js && node --check sw.js && node --test
+      - run: mkdir dist && cp index.html style.css app.js logic.js mobile.js cloud.js sw.js icon-*.png manifest.webmanifest dist/
       - uses: actions/upload-artifact@v4
         with:
           name: web-app
