@@ -50,3 +50,9 @@ function ledger(rows){
   return {balance,categories,total,transfers}
 }
 if(typeof module!=='undefined') module.exports={ledger,checkBill,shares}
+
+function categoryLabel(value,records){
+  const label=value.trim().replace(/\s+/g,' ')
+  return records.find(r=>!r.payment && r.category.toLowerCase()===label.toLowerCase())?.category || label
+}
+if(typeof module!=='undefined') module.exports.categoryLabel=categoryLabel

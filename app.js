@@ -44,6 +44,7 @@ function openEditor(row){
 form.onsubmit=e=>{
   e.preventDefault()
   const data=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
+  data.category=categoryLabel(data.category,rows)
   Object.assign(data,readBill())
   const error=!data.title?'Enter a description.':checkBill(data)
   if(error) return alert(error)
@@ -84,8 +85,8 @@ function render(){
   el('insights').onclick=e=>{
     if(e.target.dataset.settle!==undefined)settle(Number(e.target.dataset.settle))
   }
-  const matches=rows.filter(r=>(!category||r.category===category)&&[r.title,r.category,r.payer,r.people].join(' ').toLowerCase().includes(el('search').value.toLowerCase()))
-  el('list').innerHTML=matches.sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<article><div class="row"><small style="--tag:${palette[r.category]||'#c5ccca'}">${safe(r.category)}</small>${safe(r.date)}</div>
+  const matches=rows.filter(r=>(!category||(!r.payment&&r.category===category))&&[r.title,r.category,r.payer,r.people].join(' ').toLowerCase().includes(el('search').value.toLowerCase()))
+  el('list').innerHTML=matches.sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<article><div class="row"><small style="--tag:${r.payment?'#c5ccca':categoryColor(r.category)}">${safe(r.category)}</small>${safe(r.date)}</div>
   <h3>${safe(r.title)} · ${money(paise(r))}</h3><p>${paymentSummary(r)}</p>
   ${r.payment?`<button data-remove="${r.id}">Undo payment</button>`:actions(r)}</article>`).join('')||'<p>No matching entries.</p>'
 }
@@ -98,6 +99,12 @@ function settle(index){
 }
 el('search').oninput=render
 const palette={Food:'#fb744e',Rent:'#72b5e5',Travel:'#9d8bdb',Utilities:'#f5c14e',Other:'#62b99a'}
+function categoryColor(name){
+  if(Object.hasOwn(palette,name))return palette[name]
+  let hue=0
+  for(const c of name.toLowerCase())hue=(hue*31+c.codePointAt(0))%360
+  return 'hsl('+hue+' 62% 58%)'
+}
 let category=''
 function drawChart(categories,total){
   if(!categories.has(category)) category=''
@@ -105,9 +112,9 @@ function drawChart(categories,total){
   const slices=[],legend=[]
   for(const [name,value] of categories){
     const size=value/total*100
-    const color=palette[name]
-    slices.push(`<circle pathLength="100" cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="${category===name?21:15}" stroke-dasharray="${size} ${100-size}" stroke-dashoffset="${-offset}" data-cat="${name}" opacity="${category&&category!==name?.35:1}"><title>${name} · ${money(value)}</title></circle>`)
-    legend.push(`<button data-cat="${name}" style="--tag:${color}" aria-pressed="${category===name}">${name}<b>${money(value)}</b></button>`)
+    const color=categoryColor(name)
+    slices.push(`<circle pathLength="100" cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="${category===name?21:15}" stroke-dasharray="${size} ${100-size}" stroke-dashoffset="${-offset}" data-cat="${safe(name)}" opacity="${category&&category!==name?.35:1}"><title>${safe(name)} · ${money(value)}</title></circle>`)
+    legend.push(`<button data-cat="${safe(name)}" style="--tag:${color}" aria-pressed="${category===name}">${safe(name)}<b>${money(value)}</b></button>`)
     offset+=size
   }
   el('chart').innerHTML=`<div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#eeeae2" stroke-width="15"/>${slices.join('')}</svg><b>${category?Math.round(categories.get(category)/total*100)+'%':categories.size+' types'}</b></div><div><h2>By category</h2>${legend.join('')||'<p>Add a bill to see your spending breakdown.</p>'}</div>`

@@ -101,3 +101,7 @@ header>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
 #custom label{margin-bottom:0}
 #modal .row:last-child{position:sticky;bottom:0;background:white;padding:10px 0}
 #list article p small{display:block;color:#68645e}
+#modal input[name="category"]::placeholder{color:#777974;font-weight:400;opacity:1;font-size:14px}
+#chart>div:last-child{min-width:0}
+#chart button,#list article small{overflow-wrap:anywhere;text-align:left}
+#chart button::before,#chart button b{flex-shrink:0}

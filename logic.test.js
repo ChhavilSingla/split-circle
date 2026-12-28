@@ -47,3 +47,12 @@ test('odd paise remain balanced across 500 different bills',()=>{
     assert.equal([...ledger([r]).balance.values()].reduce((a,b)=>a+b,0),0)
   }
 })
+test('custom categories survive saving and reuse existing capitalization',()=>{
+  const {categoryLabel}=require('./logic')
+  const label=categoryLabel('  Books  &   Stationery ',[])
+  const saved=JSON.parse(JSON.stringify([{...bill,category:label}]))
+  assert.equal(label,'Books & Stationery')
+  assert.equal(categoryLabel('books & stationery',saved),label)
+  assert.equal(ledger(saved).categories.get(label),10000)
+  assert.equal(categoryLabel('food',[bill]),'Food')
+})
