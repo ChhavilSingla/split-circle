@@ -103,3 +103,23 @@ function activityTotals(rows){
   return totals
 }
 if(typeof module!=='undefined')module.exports.activityTotals=activityTotals
+
+// Untagged transactions belong to the original entry, including pre-history data.
+function groupEntries(records){
+  const groups=new Map()
+  for(const r of records)if(r.kind==='group')groups.set(r.id,{...r,items:[]})
+  for(const r of records){
+    if(r.kind==='group')continue
+    const id=r.groupId||'original'
+    if(!groups.has(id))groups.set(id,{id,title:id==='original'?'My expenses':'Recovered entry',date:r.date,items:[]})
+    const group=groups.get(id)
+    group.items.push(r)
+    if(!group.kind&&r.date<group.date)group.date=r.date
+  }
+  return groups
+}
+function replaceEntry(records,id,items){
+  return records.filter(r=>r.kind==='group'||(r.groupId||'original')!==id)
+    .concat(items.map(r=>id==='original'?r:{...r,groupId:id}))
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{groupEntries,replaceEntry})

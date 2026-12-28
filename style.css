@@ -169,3 +169,20 @@ dialog{max-height:92dvh;overscroll-behavior:contain}
 #account{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;padding:14px 18px;border-radius:20px;background:white}
 #account>div{flex:1 1 190px;min-width:0;overflow-wrap:anywhere}
 #login{background:#282723;color:white}
+
+.groupBar{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:15px 20px;margin-bottom:18px}
+.groupBar>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.groupBar p{font-size:12px;font-weight:600}
+#newGroup{background:#ffe1ce;border-color:#ffe1ce}
+#historyPanel{width:min(540px,95%)}
+#newPanel p{margin:10px 0}
+.groupItem{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:14px;border-radius:16px;margin-top:8px;overflow-wrap:anywhere}
+.groupItem span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.groupItem time{font-weight:400;margin-top:3px}
+.groupItem[aria-current=true]{background:#fff3ea;border-color:#ffa481}
+@media(max-width:580px){
+ .groupBar{flex-wrap:wrap;padding:14px}
+ .groupBar>div{flex-basis:100%}
+ .groupBar button{flex:1}
+ .groupItem{font-size:13px;padding:10px}
+}

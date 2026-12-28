@@ -2,15 +2,86 @@ const el=id=>document.getElementById(id)
 const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const day=(offset=0)=>{const d=new Date();d.setDate(d.getDate()+offset);return d.toLocaleDateString('sv-SE')}
 const form=el('form'), key=document.title+'-1'
-let rows=JSON.parse(localStorage.getItem(key)||'[]'), editing=null, queue=Promise.resolve()
+const activeKey=key+'-active'
+let activeId=localStorage.getItem(activeKey)||'original'
+let records=JSON.parse(localStorage.getItem(key)||'[]')
+let rows=[], editing=null, queue=Promise.resolve()
+function loadRecords(data,preferred=activeId){
+  records=data
+  const groups=groupEntries(data)
+  activeId=groups.has(preferred)?preferred:([...groups.keys()].at(-1)||'original')
+  rows=groups.get(activeId)?.items||[]
+  render()
+}
+function clearView(){
+  el('search').value=category=''
+  editing=null
+  expanded=false
+}
+function openGroup(id){
+  clearView()
+  loadRecords(records,id)
+  if(cloudSession)cloudSession.select(activeId)
+  else localStorage.setItem(activeKey,activeId)
+  el('historyPanel').close()
+  el('groupTitle').focus()
+}
+function drawHistory(){
+  const term=el('findGroup').value.trim().toLowerCase()
+  const list=[...groupEntries(records).values()].reverse().filter(g=>
+    g.title.toLowerCase().includes(term)||g.items.some(r=>
+      [r.title,r.category,r.payer,r.people].join(' ').toLowerCase().includes(term)))
+  el('groups').innerHTML=list.map(g=>{
+    const {net,payments}=activityTotals(g.items)
+    const count=g.items.length
+    return `<button class="groupItem" data-group="${safe(g.id)}" aria-current="${g.id===activeId}">
+      <span><strong>${safe(g.title)}</strong>${g.id===activeId?' · Open':''}<time>${safe(g.date)} · ${count} transaction${count===1?'':'s'}</time></span>
+      <span>${money(net)}<time>${payments?money(payments)+' settled':'Net expenses'}</time></span></button>`
+  }).join('')||'<p>No entries found.</p>'
+}
+el('findGroup').oninput=drawHistory
+el('historyBtn').onclick=()=>{
+  el('findGroup').value=''
+  drawHistory()
+  el('historyPanel').showModal()
+}
+el('groups').onclick=e=>{
+  const button=e.target.closest('[data-group]')
+  if(button)openGroup(button.dataset.group)
+}
+el('newGroup').onclick=()=>{
+  el('groupForm').reset()
+  el('groupName').setCustomValidity('')
+  el('newPanel').showModal()
+}
+el('groupName').oninput=e=>e.target.setCustomValidity('')
+el('groupForm').onsubmit=e=>{
+  e.preventDefault()
+  const input=el('groupName'),title=input.value.trim().replace(/\s+/g,' ')
+  if(!title||[...groupEntries(records).values()].some(g=>g.title.toLowerCase()===title.toLowerCase())){
+    input.setCustomValidity('Give this entry a unique name.')
+    return input.reportValidity()
+  }
+  const group={kind:'group',id:crypto.randomUUID(),title,date:day()}
+  el('newPanel').close()
+  clearView()
+  // Preserve the original workspace even if its last transaction is later removed.
+  const existing=records.slice()
+  if(activeId==='original'&&rows.length&&!records.some(r=>r.id==='original')){
+    const {date}=groupEntries(records).get('original')
+    existing.unshift({kind:'group',id:'original',title:'My expenses',date})
+  }
+  persist([...existing,group],group.id)
+}
+el('cancelGroup').onclick=()=>el('newPanel').close()
 const backend=location.origin==='http://127.0.0.1:8080'
 async function start(){
   if(backend){
     const r=await fetch('/api/state')
     if(!r.ok) throw Error()
-    rows=(await r.json())??rows
+    records=(await r.json())??records
   }
-  render()
+  loadRecords(records)
   el('add').onclick=()=>openEditor()
   el('demo').onclick=()=>{rows=samples();save()}
   el('cancel').onclick=()=>el('modal').close()
@@ -18,10 +89,23 @@ async function start(){
 }
 let cloudSession=null
 function save(){
-  if(cloudSession)return cloudSession.commit(rows)
-  const body=JSON.stringify(rows)
-  localStorage.setItem(key,body)
-  render()
+  persist(replaceEntry(records,activeId,rows),activeId)
+}
+function persist(next,id){
+  if(cloudSession)return cloudSession.commit(next,id)
+  const body=JSON.stringify(next)
+  try{
+    if(!backend && JSON.stringify(JSON.parse(localStorage.getItem(key)||'[]'))!==JSON.stringify(records)){
+      loadRecords(JSON.parse(localStorage.getItem(key)||'[]'))
+      return alert('Another tab changed these entries. The latest version has loaded. Please try again.')
+    }
+    localStorage.setItem(key,body)
+    localStorage.setItem(activeKey,id)
+  }catch{
+    loadRecords(records)
+    return alert('Unable to save. Check available browser storage.')
+  }
+  loadRecords(next,id)
   if(backend) queue=queue.then(async()=>{
     const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body})
     if(!r.ok) throw Error()
@@ -77,7 +161,7 @@ document.addEventListener('click',e=>{
 const actions=r=>`<div class="row"><button data-edit="${r.id}">Edit</button><button data-remove="${r.id}">Remove</button></div>`
 const stats=items=>{
   el('stats').innerHTML=items.map(([label,value])=>`<div>${label}<b>${value}</b></div>`).join('')
-  el('demo').hidden=!!cloudSession||rows.length>0
+  el('demo').hidden=!!cloudSession||records.length>0
 }
 const money=n=>(n/100).toLocaleString('en-IN',{style:'currency',currency:'INR'})
 const modes={equal:'Equal',exact:'Exact',percent:'Percentage',ratio:'Weighted',adjust:'Adjusted'}
@@ -91,6 +175,10 @@ function paymentSummary(r){
     '<br><small>'+ modes[r.mode||(r.exact?'exact':'equal')]+' split · '+safe(r.people)+'</small>'
 }
 function render(){
+  const groups=groupEntries(records)
+  el('groupTitle').textContent=groups.get(activeId)?.title||'My expenses'
+  el('historyBtn').textContent=groups.size?'History · '+groups.size:'History'
+  if(el('historyPanel').open)drawHistory()
   const {balance,categories,total,transfers,accounts}=ledger(rows)
   stats([['Net expenses',money(total)],['People',balance.size],['Transfers left',transfers.length]])
   drawChart(categories,total)

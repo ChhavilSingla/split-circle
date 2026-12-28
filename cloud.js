@@ -54,18 +54,17 @@ async function connectAccount(config){
     cloudSession=null
     if(!user){
       status.textContent='Local only · Sign in to sync across devices.'
-      rows=guest()
-      render()
+      loadRecords(guest(),localStorage.getItem(activeKey)||'original')
       return
     }
     const entries=dbSDK.collection(db,'users',user.uid,'entries')
-    let confirmed=[],ready=false,busy=false
-    const session={commit}
+    let confirmed=[],ready=false,busy=false,selected=null
+    const session={commit,select:id=>{selected=id}}
     cloudSession=session
     const active=()=>cloudSession===session && auth.currentUser?.uid===user.uid
     function draw(){
-      rows=confirmed.slice()
-      render()
+      loadRecords(confirmed,selected)
+      if(confirmed.length&&!busy)selected=activeId
       copy.hidden=!ready||!guest().length
       copy.disabled=logout.disabled=busy
       status.textContent=busy?'Saving…':ready?'Synced · '+rows.length+' entries':'Waiting for an online connection…'
@@ -79,8 +78,10 @@ async function connectAccount(config){
           const {created,payload}=doc.data()
           const row=JSON.parse(payload)
           if(row.id!==doc.id||!/^[a-zA-Z0-9_-]{1,100}$/.test(row.id)||
-            !['title','date','category','payer','people'].every(k=>typeof row[k]==='string')||
-            (row.payment?(row.payers||row.mode||row.exact||checkPayment(row.payer,row.people,paise(row))):checkBill(row)))throw Error()
+            (row.kind==='group'?
+              typeof row.title!=='string'||typeof row.date!=='string':
+              !['title','date','category','payer','people'].every(k=>typeof row[k]==='string')||
+            (row.payment?(row.payers||row.mode||row.exact||checkPayment(row.payer,row.people,paise(row))):checkBill(row))))throw Error()
           return {row,created}
         }).sort((a,b)=>a.created-b.created||a.row.id.localeCompare(b.row.id)).map(item=>item.row)
         draw()
@@ -93,7 +94,7 @@ async function connectAccount(config){
       ready=false
       status.textContent='Sync unavailable. Sign out and reconnect.'
     })
-    async function commit(next){
+    async function commit(next,id=activeId){
       const diff=entryDiff(confirmed,next)
       if(!active()||!ready||busy||!navigator.onLine||diff.length>400){
         draw()
@@ -114,6 +115,7 @@ async function connectAccount(config){
             else tx.set(refs[i],{payload:after,created:existing?.created??Date.now()+i})
           })
         })
+        selected=id
       }catch{
         if(active())alert('Not saved. Check your connection and reopen the latest entry before retrying.')
       }finally{

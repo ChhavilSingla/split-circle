@@ -1,8 +1,8 @@
 // Only cache the public shell. Never intercept account or API traffic.
 const prefix='split-circle-shell-'
-const version=prefix+'10'
+const version=prefix+'11'
 const root=new URL('./',self.location.href)
-const assets=['./','style.css?v=10','logic.js?v=10','app.js?v=10','mobile.js?v=10','cloud.js?v=10',
+const assets=['./','style.css?v=11','logic.js?v=11','app.js?v=11','mobile.js?v=11','cloud.js?v=11',
   'manifest.webmanifest','icon-192.png','icon-512.png'].map(path=>new URL(path,root).href)
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(version).then(cache=>cache.addAll(

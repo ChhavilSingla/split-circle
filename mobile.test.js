@@ -50,3 +50,23 @@ test('offline shell covers subpath launch and excludes all private traffic',asyn
   assert.equal(request('https://firestore.googleapis.com/'),undefined)
   assert.equal(request('https://example.org/other/','navigate'),undefined)
 })
+
+const {groupEntries,replaceEntry,activityTotals,ledger}=require('./logic')
+test('new entries isolate expenses, payments and balances from legacy data',()=>{
+  const original=[
+    {id:'a',date:'2026-12-21',title:'Dinner',payer:'A',people:'A,B',amount:600,category:'Food'},
+    {id:'b',date:'2026-12-23',title:'Settlement',payer:'B',people:'A',amount:300,payment:true}
+  ]
+  const group={id:'trip',date:'2026-12-28',title:'Trip',kind:'group'}
+  const records=original.concat(group)
+  assert.equal(groupEntries(records).get('trip').items.length,0)
+  const saved=replaceEntry(records,'trip',[{...original[0],id:'cab',amount:140}])
+  const groups=groupEntries(JSON.parse(JSON.stringify(saved)))
+  assert.deepEqual(groups.get('original').items,original)
+  assert.deepEqual(ledger(groups.get('original').items).transfers,[])
+  assert.equal(activityTotals(groups.get('trip').items).net,14000)
+  assert.equal(ledger(groups.get('trip').items).balance.get('b'),-7000)
+  const removed=groupEntries(replaceEntry(saved,'trip',[]))
+  assert.equal(removed.get('trip').items.length,0)
+  assert.deepEqual(removed.get('original').items,original)
+})
