@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>Split Circle</title>
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAB1FBMVEVMaXH/+O7//+L/+O//////9+7/+O7/////+O7/9+7/+O//+O///9//+O//9+7/////9+7/9+//9+7/9+7/9u7/+O//+fD/+O//9+7/+O//+O//+O//9+7/9u7/9+//9+//9+7/9+//9+//9u7/+O7/9+7/+O7/9+//9+7/+O7/9u7/+O//+O///+X/9+7/9u3/9+7/+O//9u3/+O//+O/6XDj/+O//9Or6YD36Yj/6Xjr7fmD9uaX6aEX7bUz7bk36Z0b+y7v6aEf+4dT/8+n9uqX/9+77f2H+1cb+2836XTr8nIP+3M76Z0T+49b8nYT7hWn8noX+2Mr8oYn+yrn+6Nz/7OL7cVH+4NP8p4/+y7r7hWj/7eP7hGj9uqb7elr7elv9xrT7gGL8knf9u6f7clL+3dD7c1P8lHj8o4z9sJr+zLz+2s3+1MT6Yj7+4tX7fV7/7OD6Xzz+ybn+4dP+2sz+1sf7fl/8oor8oIj+1sj8o4v/9ev9r5n+2Mn7bEv7b07+3tD9rpn9uKT7e1z8pIz+zbz6XDf7hmr7eFn8n4b7fF3+59v6Xzv9xLL+2cv7eVr7cFD8po7+z778n4f7fWD6ZkP8oYj/8un/7eH9xbP+39MOZrdIAAAANXRSTlMA6QnHA/nqAuj+duIIxagBiID6+D1RVlSM4eRTizyCh6mFpz7IjnmEjXg/48QKijuJdTp0czCz6DEAAAAJcEhZcwAACxMAAAsTAQCanBgAAAMTSURBVFiFrZfnW9swEMYvEJqE1RZo2d17L1+cQQgkJIRRdplllVFGB4UW6N577/HP9kGyG8mWHStPf18Sne99bZ1PtgWg4957KNdVghkpceVWlLnBSM7hTSiBKz+H12+vQkkKyhn55q0+WT2ib4tH13t2YVYU6w47s9MjHtTmj0L+hFuHp9tVtX16uLVpRZjiqyb1LxAcWux5oHBE1lKCtKrjAHDAFE4shxQByd6EKTUfwG26//evKxZ86zbmet1wxBCKd7VY6RUl+DVuSK+F/Xxg5aNiy1iMz6+Bfdz4Snv6bKHB3zMjfv/IzMRgKH1Vdc2coAi4EjRc1fPq5/vYA333IvqRwAJXBMhjz6/rG5v8xnL5w426A3sNpcAMBr5rKZcvoIBfl/RZsHWA9N+fr+jxG6NoQfgdzRiPCw26tCtssNIj9gZozrrIoDtIz2+jR/yikqSW22aDhNZ/TXZ6xDDNCiVMBsta/ez1iFolh0wGIXr/hPVnWYqSxKTRYNHRBDZ4QjNTBoMeEo2Y+sfM3XqSOmcwiJDofGY94mPa67zBAL07b50Y9NH7fY0zCPOVsWeVLRfQn1YSG3Rm8Jkkd3AGF0lswpnBe5LcyRl8IrFHzgzaSHI/Z1BHYhm7iLJEe44zUEnMQRds4CfJqsBAClUwBSn4KfQr0vQLbqMULwWNJEUXZxBWpJkSLCYpzouWswQPkTdYUyR5ZjBIyRq0iR+qjplEo0GvIkWD+cWyKqNPWr/aMvNCUYI3BQb4WnFMD4oM4mNO9W+YBwek/2LM4aKOak1IDfKYQbP2+rcncIuRlPIfWQsOHALPWYUXctkhNmecRZQ9P+IxqODGGBu31z9l54+Ip6CMD2B83aYfgj+MD+4z4HYZQvjBclmE0v2jl8ADkG8MIg4lRfJJwefXOQAorDTHMXWHfkb8o35OX78sR8nmr1y8ZYuNdnTORlU1OtvZMaV9DBjwbaObpt2YJTv0bV9xdvo9nv+18QSAatHWzZZKbf46hae9MnLv2ULT/t1TW1PkZdemBXneohMn01f/F4lzTXcHGwM8AAAAAElFTkSuQmCC">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <main><header><div><h1><i>◒</i> Split Circle</h1><p id="offlineStatus"></p></div>
 <div><button id="install" hidden>Install app</button><button id="simulate">Split calculator</button> <button id="direct">Settle up</button><button class="primary" id="add">＋ Add expense</button></div></header>
 <section id="account" hidden aria-label="Account">
@@ -14,9 +14,9 @@
 <button id="login" disabled>Sign in with Google</button>
 <button id="logout" hidden>Sign out</button>
 </section>
-<section class="groupBar" aria-label="Current entry">
-<div><p>Current entry</p><h2 id="groupTitle" tabindex="-1"></h2></div>
-<button id="historyBtn">History</button><button id="newGroup">＋ New entry</button></section>
+<section class="groupBar" aria-label="Current group">
+<div><p>Current group</p><h2 id="groupTitle" tabindex="-1"></h2></div>
+<button id="historyBtn">History</button><button id="newGroup">＋ New group</button></section>
 <div class="overview"><section class="hero" id="stats"></section><section id="chart"></section></div><div id="message" role="alert"></div>
 <div id="insights"></div>
 <nav><h2>Activity</h2><button id="clear" hidden>All entries ×</button><input id="search" type="search" placeholder="Search expenses" aria-label="Search expenses"></nav>
@@ -25,13 +25,18 @@
 <footer id="privacy">Personal workspace · Data stays on this device · Clearing browser storage removes local entries</footer>
 </main>
 <dialog id="newPanel" aria-labelledby="newTitle"><form id="groupForm">
-<h2 id="newTitle">New entry</h2><p>Start a separate set of expenses and balances. Reopen previous entries anytime in History.</p>
-<label>Entry name<input id="groupName" maxlength="70" required autofocus placeholder="Goa trip, January rent…"></label>
-<div class="row"><button type="button" id="cancelGroup">Cancel</button><button class="primary">Create entry</button></div>
+<h2 id="newTitle">New group</h2><p>Start a separate set of expenses and balances. Reopen previous groups anytime in History.</p>
+<label>Group name<input id="groupName" maxlength="70" required autofocus placeholder="Goa trip, January rent…"></label>
+<div class="row"><button type="button" id="cancelGroup">Cancel</button><button class="primary">Create group</button></div>
 </form></dialog>
+<dialog id="deletePanel" aria-labelledby="deleteTitle" aria-describedby="deleteDescription">
+<h2 id="deleteTitle">Delete group?</h2>
+<p id="deleteDescription"></p>
+<form method="dialog" class="row"><button autofocus value="cancel">Cancel</button><button value="delete" class="danger">Delete group</button></form>
+</dialog>
 <dialog id="historyPanel" aria-labelledby="historyTitle">
 <form class="row" method="dialog"><h2 id="historyTitle">History</h2><button>Close</button></form>
-<label>Find an entry<input type="search" id="findGroup" placeholder="Entry, expense or person"></label>
+<label>Find a group<input type="search" id="findGroup" placeholder="Group, expense or person"></label>
 <div id="groups"></div></dialog>
 <dialog id="installHelp" aria-labelledby="installHeading">
 <h2 id="installHeading">Install Split Circle</h2>
@@ -71,4 +76,4 @@
 <label class="step">Tip <output id="rate"></output><input id="tip" type="range" min="0" max="30" value="0"></label>
 <p id="breakdown" aria-live="polite"></p><button id="useBill" class="primary">Use total in a new expense →</button>
 <p>Preview only. Enter names and save to update the ledger.</p></dialog>
-<script src="logic.js?v=11"></script><script async src="https://cdn.jsdelivr.net/gh/greensock/GSAP@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script><script src="app.js?v=11"></script><script src="cloud.js?v=11"></script><script src="mobile.js?v=11"></script></html>
+<script src="logic.js?v=12"></script><script async src="https://cdn.jsdelivr.net/gh/greensock/GSAP@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script><script src="app.js?v=12"></script><script src="cloud.js?v=12"></script><script src="mobile.js?v=12"></script></html>

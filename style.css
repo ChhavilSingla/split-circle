@@ -186,3 +186,11 @@ dialog{max-height:92dvh;overscroll-behavior:contain}
  .groupBar button{flex:1}
  .groupItem{font-size:13px;padding:10px}
 }
+
+.historyRow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.historyRow .groupItem{flex:1;min-width:0;margin:0}
+.deleteGroup,.danger{min-height:44px;color:#a12d19;background:#fff2ec;border-color:#f6c9b8}
+.deleteGroup:hover,.danger:hover{border-color:#bf402a}
+.danger{color:white;background:#ac331f}
+#deleteDescription{margin:16px 0 24px;color:inherit}
+@media(max-width:420px){.historyRow .groupItem{display:grid;gap:5px}.historyRow .groupItem span:last-child{text-align:left}}

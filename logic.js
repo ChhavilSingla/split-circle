@@ -123,3 +123,8 @@ function replaceEntry(records,id,items){
     .concat(items.map(r=>id==='original'?r:{...r,groupId:id}))
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{groupEntries,replaceEntry})
+
+function removeGroup(records,id){
+  return records.filter(r=>(r.kind==='group'?r.id:r.groupId||'original')!==id)
+}
+if(typeof module!=='undefined')module.exports.removeGroup=removeGroup

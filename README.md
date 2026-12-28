@@ -2,7 +2,7 @@
 
 [Live demo](https://chhavilsingla.github.io/split-circle/)
 
-Track a shared flat or trip in rupees. Enter the full bill and use Add payer for each contribution. The last payer covers the remainder automatically until you edit that amount. Divide equally allocates odd paise in row order. Enter the people sharing the cost separately or use Include all payers. Choose equal shares or enter exact amounts. Both sides must match the total. The preview shows only this bill, while the dashboard nets all expenses and settlements. Older single-payer records still work. Exact shares are stored in integer paise in alphabetical participant order. Use unique nicknames. Names ignore case and surrounding spaces. Each named entry represents one group.
+Track a shared flat or trip in rupees. Enter the full bill and use Add payer for each contribution. The last payer covers the remainder automatically until you edit that amount. Divide equally allocates odd paise in row order. Enter the people sharing the cost separately or use Include all payers. Choose equal shares or enter exact amounts. Both sides must match the total. The preview shows only this bill, while the dashboard nets all expenses and settlements. Older single-payer records still work. Exact shares are stored in integer paise in alphabetical participant order. Use unique nicknames. Names ignore case and surrounding spaces. Each group has its own balances.
 
 Amounts are rounded to integer paise. Alphabetically earlier participants absorb any indivisible remainder. The ledger credits payers, debits participants, then matches debtors and creditors until balances reach zero. This greedy method does not guarantee the fewest transfers. Record payment confirms the selected transfer and recalculates balances without increasing spending. It never moves money. Undo payment removes an incorrect settlement.
 
@@ -56,6 +56,6 @@ Signed-in mode requires a connection to save. Each account watches its own users
 
 ## Separate trips and expense histories
 
-Use **New entry** to start a named trip, month or group with a zero balance. **Add expense** and **Settle up** apply to the open entry only. Earlier transactions appear under **My expenses**. Use **History** to search by entry name, transaction, person or category and reopen any entry, including one that has already been settled. Select an Activity row to inspect its split. The app remembers the last entry locally.
+Use **New group** to start a named trip, month or group with a zero balance. **Add expense** and **Settle up** apply to the open group only. Earlier transactions appear under **My expenses**. Use **History** to search by group name, transaction, person or category and reopen any group, including one that has already been settled. Select an Activity row to inspect its split. The app remembers the last group locally. In History, select **Delete** beside a group and confirm to permanently remove that group and its transactions.
 
 Google sign-in is disabled. History uses this device’s browser storage. Clearing that storage deletes local history.

@@ -70,3 +70,16 @@ test('new entries isolate expenses, payments and balances from legacy data',()=>
   assert.equal(removed.get('trip').items.length,0)
   assert.deepEqual(removed.get('original').items,original)
 })
+
+test('deleting a group removes only its transactions, settlements and group record',()=>{
+  const {removeGroup}=require('./logic')
+  const legacy=[{id:'a'},{id:'b',payment:true}]
+  const trip=[{id:'trip',kind:'group'},{id:'c',groupId:'trip'},{id:'d',payment:true,groupId:'trip'}]
+  const empty={id:'empty',kind:'group'}
+  const all=[...legacy,...trip,empty]
+  assert.deepEqual(removeGroup(all,'trip'),[...legacy,empty])
+  assert.deepEqual(removeGroup(all,'original'),[...trip,empty])
+  assert.deepEqual(removeGroup(all,'empty'),[...legacy,...trip])
+  assert.deepEqual(removeGroup(all,'unknown'),all)
+  assert.deepEqual(removeGroup([...legacy,{kind:'group',id:'original'}],'original'),[])
+})

@@ -34,10 +34,11 @@ function drawHistory(){
   el('groups').innerHTML=list.map(g=>{
     const {net,payments}=activityTotals(g.items)
     const count=g.items.length
-    return `<button class="groupItem" data-group="${safe(g.id)}" aria-current="${g.id===activeId}">
+    return `<div class="historyRow"><button class="groupItem" data-group="${safe(g.id)}" aria-current="${g.id===activeId}">
       <span><strong>${safe(g.title)}</strong>${g.id===activeId?' · Open':''}<time>${safe(g.date)} · ${count} transaction${count===1?'':'s'}</time></span>
-      <span>${money(net)}<time>${payments?money(payments)+' settled':'Net expenses'}</time></span></button>`
-  }).join('')||'<p>No entries found.</p>'
+      <span>${money(net)}<time>${payments?money(payments)+' settled':'Net expenses'}</time></span></button>
+      <button class="deleteGroup" data-delete-group="${safe(g.id)}" aria-label="Delete group ${safe(g.title)}">Delete</button></div>`
+  }).join('')||'<p>No groups found.</p>'
 }
 el('findGroup').oninput=drawHistory
 el('historyBtn').onclick=()=>{
@@ -46,6 +47,28 @@ el('historyBtn').onclick=()=>{
   el('historyPanel').showModal()
 }
 el('groups').onclick=e=>{
+  const deletion=e.target.closest('[data-delete-group]')
+  if(deletion){
+    const group=groupEntries(records).get(deletion.dataset.deleteGroup)
+    if(!group)return
+    const panel=el('deletePanel'),count=group.items.length
+    el('deleteDescription').textContent='Delete “'+group.title+'” and '+count+' transaction'+(count===1?'':'s')+'? This cannot be undone.'
+    panel.returnValue='cancel'
+    panel.onclose=()=>{
+      if(panel.returnValue!=='delete')return
+      const next=removeGroup(records,group.id)
+      let selected=activeId
+      if(group.id===activeId){
+        clearView()
+        selected=[...groupEntries(next).keys()].at(-1)||'original'
+      }
+      el('findGroup').value=''
+      persist(next,selected)
+      el('findGroup').focus()
+    }
+    panel.showModal()
+    return
+  }
   const button=e.target.closest('[data-group]')
   if(button)openGroup(button.dataset.group)
 }
@@ -59,7 +82,7 @@ el('groupForm').onsubmit=e=>{
   e.preventDefault()
   const input=el('groupName'),title=input.value.trim().replace(/\s+/g,' ')
   if(!title||[...groupEntries(records).values()].some(g=>g.title.toLowerCase()===title.toLowerCase())){
-    input.setCustomValidity('Give this entry a unique name.')
+    input.setCustomValidity('Give this group a unique name.')
     return input.reportValidity()
   }
   const group={kind:'group',id:crypto.randomUUID(),title,date:day()}
