@@ -2,13 +2,14 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Split Circle</title>
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAB1FBMVEVMaXH/+O7//+L/+O//////9+7/+O7/////+O7/9+7/+O//+O///9//+O//9+7/////9+7/9+//9+7/9+7/9u7/+O//+fD/+O//9+7/+O//+O//+O//9+7/9u7/9+//9+//9+7/9+//9+//9u7/+O7/9+7/+O7/9+//9+7/+O7/9u7/+O//+O///+X/9+7/9u3/9+7/+O//9u3/+O//+O/6XDj/+O//9Or6YD36Yj/6Xjr7fmD9uaX6aEX7bUz7bk36Z0b+y7v6aEf+4dT/8+n9uqX/9+77f2H+1cb+2836XTr8nIP+3M76Z0T+49b8nYT7hWn8noX+2Mr8oYn+yrn+6Nz/7OL7cVH+4NP8p4/+y7r7hWj/7eP7hGj9uqb7elr7elv9xrT7gGL8knf9u6f7clL+3dD7c1P8lHj8o4z9sJr+zLz+2s3+1MT6Yj7+4tX7fV7/7OD6Xzz+ybn+4dP+2sz+1sf7fl/8oor8oIj+1sj8o4v/9ev9r5n+2Mn7bEv7b07+3tD9rpn9uKT7e1z8pIz+zbz6XDf7hmr7eFn8n4b7fF3+59v6Xzv9xLL+2cv7eVr7cFD8po7+z778n4f7fWD6ZkP8oYj/8un/7eH9xbP+39MOZrdIAAAANXRSTlMA6QnHA/nqAuj+duIIxagBiID6+D1RVlSM4eRTizyCh6mFpz7IjnmEjXg/48QKijuJdTp0czCz6DEAAAAJcEhZcwAACxMAAAsTAQCanBgAAAMTSURBVFiFrZfnW9swEMYvEJqE1RZo2d17L1+cQQgkJIRRdplllVFGB4UW6N577/HP9kGyG8mWHStPf18Sne99bZ1PtgWg4957KNdVghkpceVWlLnBSM7hTSiBKz+H12+vQkkKyhn55q0+WT2ib4tH13t2YVYU6w47s9MjHtTmj0L+hFuHp9tVtX16uLVpRZjiqyb1LxAcWux5oHBE1lKCtKrjAHDAFE4shxQByd6EKTUfwG26//evKxZ86zbmet1wxBCKd7VY6RUl+DVuSK+F/Xxg5aNiy1iMz6+Bfdz4Snv6bKHB3zMjfv/IzMRgKH1Vdc2coAi4EjRc1fPq5/vYA333IvqRwAJXBMhjz6/rG5v8xnL5w426A3sNpcAMBr5rKZcvoIBfl/RZsHWA9N+fr+jxG6NoQfgdzRiPCw26tCtssNIj9gZozrrIoDtIz2+jR/yikqSW22aDhNZ/TXZ6xDDNCiVMBsta/ez1iFolh0wGIXr/hPVnWYqSxKTRYNHRBDZ4QjNTBoMeEo2Y+sfM3XqSOmcwiJDofGY94mPa67zBAL07b50Y9NH7fY0zCPOVsWeVLRfQn1YSG3Rm8Jkkd3AGF0lswpnBe5LcyRl8IrFHzgzaSHI/Z1BHYhm7iLJEe44zUEnMQRds4CfJqsBAClUwBSn4KfQr0vQLbqMULwWNJEUXZxBWpJkSLCYpzouWswQPkTdYUyR5ZjBIyRq0iR+qjplEo0GvIkWD+cWyKqNPWr/aMvNCUYI3BQb4WnFMD4oM4mNO9W+YBwek/2LM4aKOak1IDfKYQbP2+rcncIuRlPIfWQsOHALPWYUXctkhNmecRZQ9P+IxqODGGBu31z9l54+Ip6CMD2B83aYfgj+MD+4z4HYZQvjBclmE0v2jl8ADkG8MIg4lRfJJwefXOQAorDTHMXWHfkb8o35OX78sR8nmr1y8ZYuNdnTORlU1OtvZMaV9DBjwbaObpt2YJTv0bV9xdvo9nv+18QSAatHWzZZKbf46hae9MnLv2ULT/t1TW1PkZdemBXneohMn01f/F4lzTXcHGwM8AAAAAElFTkSuQmCC">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <main><header><div><h1><i>◒</i> Split Circle</h1><p></p></div>
 <div><button id="simulate">Split calculator</button> <button id="export">Export JSON</button> <button id="direct">Settle up</button><button class="primary" id="add">＋ Add expense</button></div></header>
 <div class="overview"><section class="hero" id="stats"></section><section id="chart"></section></div><div id="message" role="alert"></div>
 <div id="insights"></div>
 <nav><h2>Activity</h2><button id="clear" hidden>All entries ×</button><input id="search" type="search" placeholder="Search expenses" aria-label="Search expenses"></nav>
-<section id="list" class="grid"></section><button id="demo">Load sample expenses</button>
+<div id="recap" role="status"></div>
+<section id="list" class="grid"></section><button id="more" hidden></button><button id="demo">Load sample expenses</button>
 <footer>Personal workspace · Data stays on this device · Export a copy before clearing browser storage</footer>
 </main><dialog id="modal"><form id="form"><h2>Expense details</h2><label>Description<input name="title" type="text" maxlength="140" required></label>
 <label>Amount in ₹<input name="amount" type="number" min="-9999999" max="9999999" step="0.01" required></label><p>For a refund, enter a negative amount such as −1500.</p>
@@ -20,7 +21,9 @@
 <div class="row"><button type="button" id="include">Include all payers</button>
 <select id="mode" aria-label="Split method"><option value="equal">Equal shares</option><option value="exact">Exact amounts</option><option value="percent">Percentages</option><option value="ratio">Shares / ratio</option><option value="adjust">Adjustments</option></select></div>
 <p id="guide"></p><div id="custom"></div><div id="preview" aria-live="polite"></div>
-<label>Category<input type="text" name="category" placeholder="e.g. Food, Travel, Rent, Gifts, Fuel" required pattern=".*\S.*" autocomplete="off"></label>
+<label>Category<select id="kind" required><option value="">Choose a category</option>
+<option>Food</option><option>Travel</option><option>Rent</option><option>Utilities</option><option>Groceries</option><option>Entertainment</option><option>Shopping</option><option>Health</option><option>Fuel</option><option>Gifts</option><option>Other</option><option value="custom">Custom</option></select></label>
+<label id="customCategory" hidden>Custom category<input type="text" name="category" placeholder="e.g. Scuba diving, Pet care, College fest" required pattern=".*\S.*" autocomplete="off"></label>
 <label>Date<input name="date" type="date" maxlength="140" required></label>
 
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Save expense</button></div></form></dialog>
@@ -40,4 +43,4 @@
 <label class="step">Tip <output id="rate"></output><input id="tip" type="range" min="0" max="30" value="0"></label>
 <p id="breakdown" aria-live="polite"></p><button id="useBill" class="primary">Use total in a new expense →</button>
 <p>Preview only. Enter names and save to update the ledger.</p></dialog>
-<script src="logic.js?v=7"></script><script async src="https://cdn.jsdelivr.net/gh/greensock/GSAP@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script><script src="app.js?v=7"></script></html>
+<script src="logic.js?v=8"></script><script async src="https://cdn.jsdelivr.net/gh/greensock/GSAP@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script><script src="app.js?v=8"></script></html>

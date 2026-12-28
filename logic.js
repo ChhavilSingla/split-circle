@@ -53,12 +53,20 @@ function checkBill(r){
 }
 function ledger(rows){
   const balance=new Map(),categories=new Map()
-  const add=(name,value)=>balance.set(name,(balance.get(name)||0)+value)
+  const accounts=new Map()
+  function add(name,field,value,row){
+    if(!accounts.has(name))accounts.set(name,{paid:0,share:0,sent:0,received:0,items:new Map()})
+    const account=accounts.get(name)
+    account[field]+=value
+    if(!account.items.has(row))account.items.set(row,{paid:0,share:0,sent:0,received:0})
+    account.items.get(row)[field]+=value
+    balance.set(name,account.paid-account.share+account.sent-account.received)
+  }
   let total=0
   for(const r of rows){
     const cost=paise(r)
-    for(const entry of contributions(r)) add(entry.name.trim().toLowerCase(),Math.sign(cost)*Math.abs(paise(entry)))
-    for(const {name,value} of shares(r)) add(name,-value)
+    for(const entry of contributions(r)) add(entry.name.trim().toLowerCase(),r.payment?'sent':'paid',Math.sign(cost)*Math.abs(paise(entry)),r)
+    for(const {name,value} of shares(r)) add(name,r.payment?'received':'share',value,r)
     if(!r.payment){
       total+=cost
       categories.set(r.category,(categories.get(r.category)||0)+cost)
@@ -73,7 +81,7 @@ function ledger(rows){
     from.left-=amount
     to.left-=amount
   }
-  return {balance,categories,total,transfers}
+  return {balance,categories,total,transfers,accounts}
 }
 if(typeof module!=='undefined') module.exports={ledger,checkBill,shares,checkPayment}
 
@@ -82,3 +90,16 @@ function categoryLabel(value,records){
   return records.find(r=>!r.payment && r.category.toLowerCase()===label.toLowerCase())?.category || label
 }
 if(typeof module!=='undefined') module.exports.categoryLabel=categoryLabel
+
+function activityTotals(rows){
+  const totals={expenses:0,refunds:0,payments:0,net:0}
+  for(const row of rows){
+    const value=paise(row)
+    if(row.payment)totals.payments+=value
+    else if(value<0)totals.refunds-=value
+    else totals.expenses+=value
+  }
+  totals.net=totals.expenses-totals.refunds
+  return totals
+}
+if(typeof module!=='undefined')module.exports.activityTotals=activityTotals

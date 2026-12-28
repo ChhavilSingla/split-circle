@@ -32,11 +32,25 @@ function save(){
     el('message').textContent=''
   }).catch(()=>el('message').textContent='Database save failed. Browser copy retained. Export before reloading.')
 }
+function showCategory(){
+  const custom=el('kind').value==='custom'
+  el('customCategory').hidden=!custom
+  form.elements.category.disabled=!custom
+}
+el('kind').onchange=()=>{
+  showCategory()
+  if(!el('customCategory').hidden)form.elements.category.focus()
+}
 function openEditor(row){
   editing=row
   form.reset()
   form.elements.date.value=day()
   if(row) for(const field of form.elements) if(field.name) field.value=row[field.name]
+  const label=row?.category||''
+  const preset=Array.from(el('kind').options).find(o=>o.value!=='custom'&&o.value.toLowerCase()===label.toLowerCase())
+  el('kind').value=preset?.value??'custom'
+  if(preset)form.elements.category.value=''
+  showCategory()
   initBill(row)
   el('modal').showModal()
   el('modal').scrollTop=0
@@ -44,7 +58,7 @@ function openEditor(row){
 form.onsubmit=e=>{
   e.preventDefault()
   const data=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
-  data.category=categoryLabel(data.category,rows)
+  data.category=categoryLabel(data.category??el('kind').value,rows)
   Object.assign(data,readBill())
   const error=!data.title?'Enter a description.':checkBill(data)
   if(error) return alert(error)
@@ -75,22 +89,53 @@ function paymentSummary(r){
     '<br><small>'+ modes[r.mode||(r.exact?'exact':'equal')]+' split · '+safe(r.people)+'</small>'
 }
 function render(){
-  const {balance,categories,total,transfers}=ledger(rows)
+  const {balance,categories,total,transfers,accounts}=ledger(rows)
   stats([['Net expenses',money(total)],['People',balance.size],['Transfers left',transfers.length]])
   drawChart(categories,total)
   el('clear').hidden=!category
   el('clear').textContent=category+' ×' 
-  el('insights').innerHTML=`<div class="grid"><aside><h2>Balances</h2>${[...balance].map(([name,n])=>`<div class="row">${safe(name)} <small class="${n<0?'late':''}">${n<0?'Owes':n?'Gets':'Settled'} ${money(Math.abs(n))}</small></div>`).join('')||'<p>Add shared expenses to begin.</p>'}</aside>
+  el('insights').innerHTML=`<div class="grid"><aside><h2>Balances</h2>${balance.size?'<p>Select a name for bills and payments.</p>':''}${[...balance].map(([name,n])=>accountView(name,n,accounts.get(name),transfers)).join('')||'<p>Add shared expenses to begin.</p>'}</aside>
   <aside><h2>Settle up</h2>${transfers.map((t,i)=>`<div class="row"><span>${safe(t.from)} → ${safe(t.to)} · <b>${money(t.amount)}</b></span><button data-settle="${i}">Record payment</button></div>`).join('')||'<p>No transfers needed.</p>'}</aside>
   </div>`
   el('insights').onclick=e=>{
     if(e.target.dataset.settle!==undefined)settle(Number(e.target.dataset.settle))
   }
-  const matches=rows.filter(r=>(!category||(!r.payment&&r.category===category))&&[r.title,r.category,r.payer,r.people].join(' ').toLowerCase().includes(el('search').value.toLowerCase()))
-  el('list').innerHTML=matches.sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<article><div class="row"><small style="--tag:${r.payment?'#c5ccca':categoryColor(r.category)}">${safe(r.category)}</small>${safe(r.date)}</div>
-  <h3>${safe(r.title)} · ${money(paise(r))}</h3><div class="breakdown">${paymentSummary(r)}${r.payment?'':`<details><summary>View split</summary>${shares(r).map(s=>`<div class="row"><span>${safe(s.name)}</span><b>${money(s.value)}</b></div>`).join('')}</details>`}</div>
-  ${r.payment?`<button data-remove="${r.id}">Undo payment</button>`:actions(r)}</article>`).join('')||'<p>No matching entries.</p>'
+  expanded=false
+  activity()
 }
+function accountView(name,n,account,transfers){
+  const lines=[...account.items].reverse().sort(([a],[b])=>b.date.localeCompare(a.date))
+  const pending=transfers.filter(t=>t.from===name||t.to===name).map(t=>
+    '<div class="row"><span>'+(t.from===name?'Pay '+safe(t.to):'Collect from '+safe(t.from))+'</span><b>'+money(t.amount)+'</b></div>').join('')
+  return `<details class="account"><summary><strong>${safe(name)}</strong><small class="${n<0?'late':''}">${n<0?'Owes':n?'Gets':'Settled'} ${money(Math.abs(n))}</small></summary>
+    <div class="pair"><span>Paid after refunds <b>${money(account.paid)}</b></span><span>Share after refunds <b>${money(account.share)}</b></span></div>
+    <div class="history">
+    ${account.sent||account.received?`<div class="row">Payments sent <b>${money(account.sent)}</b></div><div class="row">Payments received <b>${money(account.received)}</b></div>`:''}
+    ${pending}
+    <div class="line"><b>Entry</b><b>Paid</b><b>Share</b></div>
+    ${lines.map(([r,v])=>`<div class="line"><span>${r.payment?(v.sent?'Sent to '+safe(r.people):'From '+safe(r.payer)):safe(r.title)}<time>${safe(r.date)}</time></span>${r.payment?`<b class="payment">${money(v.sent||v.received)} payment</b>`:`<span>${money(v.paid)}</span><span>${money(v.share)}</span>`}</div>`).join('')}
+    </div></details>`
+}
+let expanded=false
+function activity(){
+  const query=el('search').value.trim().toLowerCase()
+  const matches=rows.filter(r=>(!category||(!r.payment&&r.category===category))&&[r.title,r.category,r.payer,r.people].join(' ').toLowerCase().includes(query))
+    .reverse().sort((a,b)=>b.date.localeCompare(a.date))
+  const totals=activityTotals(matches)
+  el('recap').innerHTML=[['Expenses',totals.expenses],['Refunds',totals.refunds],['Net spend',totals.net],['Payments',totals.payments]]
+    .map(([label,n])=>`<div>${label}<b>${money(n)}</b></div>`).join('')+
+    `<p>Showing ${expanded?matches.length:Math.min(5,matches.length)} of ${matches.length} ${category||query?'matching ':''}entries · Payments excluded from spend</p>`
+  el('more').hidden=matches.length<=5
+  el('more').textContent=expanded?'Show latest 5':'Show all '+matches.length+' entries'
+  el('list').innerHTML=matches.slice(0,expanded?matches.length:5).map(r=>`<details class="entry">
+    <summary><span><strong>${safe(r.title)}</strong><time>${safe(r.date)} · ${safe(r.category)} · ${safe(r.payer)}${r.payment?' → '+safe(r.people):''}</time></span>
+    <b>${money(paise(r))}</b></summary>
+    <div class="breakdown">${paymentSummary(r)}
+    ${r.payment?`<button data-remove="${r.id}">Undo payment</button>`:shares(r).map(s=>`<div class="row"><span>${safe(s.name)}</span><b>${money(s.value)}</b></div>`).join('')+actions(r)}</div>
+    </details>`).join('')||'<p>No matching entries.</p>'
+}
+el('more').onclick=()=>{expanded=!expanded;activity()}
+el('search').oninput=()=>{expanded=false;activity()}
 function settle(index){
   const t=ledger(rows).transfers[index]
   if(t&&confirm('Record '+t.from+' paying '+money(t.amount)+' to '+t.to+'? This only updates your ledger.')){
@@ -98,7 +143,7 @@ function settle(index){
     save()
   }
 }
-el('search').oninput=render
+
 const palette={Food:'#fb744e',Rent:'#72b5e5',Travel:'#9d8bdb',Utilities:'#f5c14e',Other:'#62b99a'}
 function categoryColor(name){
   if(Object.hasOwn(palette,name))return palette[name]

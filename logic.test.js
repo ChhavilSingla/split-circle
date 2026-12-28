@@ -110,3 +110,22 @@ test('invalid percentages, ratios, discounts and self payments rejected',()=>{
 test('weighted odd paise go to the largest remainder',()=>{
   assert.deepEqual(shares({...example[5],amount:0.02}).map(s=>s.value),[1,0,1,0])
 })
+
+test('trip recap separates refunds and payments',()=>{
+  const {activityTotals}=require('./logic')
+  assert.deepEqual(activityTotals(example),{expenses:4195000,refunds:150000,payments:200000,net:4045000})
+  assert.equal(activityTotals(example.filter(r=>r.category==='Food')).net,795000)
+})
+test('personal statements reconcile through shared payments and refunds',()=>{
+  const {balance,accounts}=ledger(example)
+  for(const [name,a] of accounts){
+    assert.equal(a.paid-a.share+a.sent-a.received,balance.get(name))
+    for(const field of ['paid','share','sent','received'])
+      assert.equal([...a.items.values()].reduce((n,x)=>n+x[field],0),a[field])
+  }
+  assert.equal(accounts.get('a').paid,1850000)
+  assert.equal(accounts.get('a').received,200000)
+  assert.equal(accounts.get('c').sent,200000)
+  assert.equal(accounts.get('e').items.get(example[4]).share,0)
+  assert.equal(accounts.get('b').items.get(example[5]).paid,160000)
+})

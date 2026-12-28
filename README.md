@@ -36,3 +36,9 @@ Run `node --test` with Node.js 22 or newer. The GitHub Actions workflow checks P
 - Settle up records an actual person-to-person repayment of any amount. It updates balances without affecting spending or sending money.
 
 The five-person test fixture has ₹40,450 net expenses. A receives ₹6,366.66 and D receives ₹5,100. B owes ₹2,283.33, C owes ₹3,483.33 and E owes ₹5,700.
+
+## Reading the dashboard
+
+- Activity groups the latest five entries under totals for all matching records. Search or select a chart category to narrow the totals. Expand an entry to see shares and actions, or show all entries for the full history.
+- Select Custom in the Category menu to type a label. Existing labels are retained when editing.
+- Select a name in Balances for the individual bills, refunds, payments and suggested transfers. The outstanding balance equals net contributions minus net shares plus payments sent minus payments received. A positive balance means the member should receive money. Search filters only affect Activity.
