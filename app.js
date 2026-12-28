@@ -104,7 +104,11 @@ async function start(){
     if(!r.ok) throw Error()
     records=(await r.json())??records
   }
-  loadRecords(records)
+  if(backend){
+    loadRecords(records)
+    el('welcome').hidden=true
+    document.querySelector('main').hidden=false
+  }
   el('add').onclick=()=>openEditor()
   el('demo').onclick=()=>{rows=samples();save()}
   el('cancel').onclick=()=>el('modal').close()
@@ -307,7 +311,7 @@ el('chart').onclick=e=>{
   if(name){category=category===name?'':name;render()}
 }
 el('clear').onclick=()=>{category='';render()}
-start().catch(()=>el('message').textContent='Could not load records. Check the local server.')
+start().catch(()=>el('authNotice').textContent='Could not load records. Check the local server.')
 
 // Optional animation layer. The controls also work offline.
 const still=matchMedia('(prefers-reduced-motion: reduce)')

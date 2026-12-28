@@ -194,3 +194,23 @@ dialog{max-height:92dvh;overscroll-behavior:contain}
 .danger{color:white;background:#ac331f}
 #deleteDescription{margin:16px 0 24px;color:inherit}
 @media(max-width:420px){.historyRow .groupItem{display:grid;gap:5px}.historyRow .groupItem span:last-child{text-align:left}}
+
+#welcome{min-height:100svh;display:grid;place-items:center;padding:20px 14px}
+.welcomeCard{background:#fff;width:min(100%,435px);border-radius:28px;overflow:hidden;box-shadow:0 20px 65px #49370012;animation:arrive .35s ease-out}
+.welcomeArt{display:flex;align-items:center;gap:12px;padding:30px;background:radial-gradient(circle at 100% 112%,transparent 20%,#ffbb96 20% 26%,transparent 26% 32%,#ffbb96 32% 38%,transparent 38%),#ff835e;font-size:24px;font-weight:700;letter-spacing:-1px}
+.welcomeArt img{border-radius:16px}
+.welcomeBody{padding:clamp(20px,6vw,32px);display:grid;gap:14px}
+.welcomeBody h1{font:500 clamp(28px,6vw,34px)/1.08 Georgia,serif;letter-spacing:-.8px}
+.welcomeBody button,#profileActions button{width:100%;min-height:48px}
+.welcomeBody .localWarning{font-size:13px;padding:13px 15px;border-radius:14px;color:#774023;background:#fff2e7}
+#authNotice:empty,#profileNotice:empty,#profileEmail:empty{display:none}
+#authNotice,#profileNotice{color:#943a24}
+#installWelcome{border:0;color:#464083;background:#f1effc}
+#profile{border-radius:24px;padding:22px}
+.person{display:flex;gap:14px;align-items:center;margin:22px 0 12px}
+.person>div{min-width:0}
+#avatar{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#ffe1ce;font-size:21px;font-weight:700;flex:none}
+#profileActions{display:grid;gap:10px;margin:18px 0 8px}
+#logout{color:#9c391b}
+#account[data-online=true]{background:#e6f3ed}
+#account[data-online=false]{background:#fff0e1}

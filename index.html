@@ -5,14 +5,37 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>Split Circle</title>
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAB1FBMVEVMaXH/+O7//+L/+O//////9+7/+O7/////+O7/9+7/+O//+O///9//+O//9+7/////9+7/9+//9+7/9+7/9u7/+O//+fD/+O//9+7/+O//+O//+O//9+7/9u7/9+//9+//9+7/9+//9+//9u7/+O7/9+7/+O7/9+//9+7/+O7/9u7/+O//+O///+X/9+7/9u3/9+7/+O//9u3/+O//+O/6XDj/+O//9Or6YD36Yj/6Xjr7fmD9uaX6aEX7bUz7bk36Z0b+y7v6aEf+4dT/8+n9uqX/9+77f2H+1cb+2836XTr8nIP+3M76Z0T+49b8nYT7hWn8noX+2Mr8oYn+yrn+6Nz/7OL7cVH+4NP8p4/+y7r7hWj/7eP7hGj9uqb7elr7elv9xrT7gGL8knf9u6f7clL+3dD7c1P8lHj8o4z9sJr+zLz+2s3+1MT6Yj7+4tX7fV7/7OD6Xzz+ybn+4dP+2sz+1sf7fl/8oor8oIj+1sj8o4v/9ev9r5n+2Mn7bEv7b07+3tD9rpn9uKT7e1z8pIz+zbz6XDf7hmr7eFn8n4b7fF3+59v6Xzv9xLL+2cv7eVr7cFD8po7+z778n4f7fWD6ZkP8oYj/8un/7eH9xbP+39MOZrdIAAAANXRSTlMA6QnHA/nqAuj+duIIxagBiID6+D1RVlSM4eRTizyCh6mFpz7IjnmEjXg/48QKijuJdTp0czCz6DEAAAAJcEhZcwAACxMAAAsTAQCanBgAAAMTSURBVFiFrZfnW9swEMYvEJqE1RZo2d17L1+cQQgkJIRRdplllVFGB4UW6N577/HP9kGyG8mWHStPf18Sne99bZ1PtgWg4957KNdVghkpceVWlLnBSM7hTSiBKz+H12+vQkkKyhn55q0+WT2ib4tH13t2YVYU6w47s9MjHtTmj0L+hFuHp9tVtX16uLVpRZjiqyb1LxAcWux5oHBE1lKCtKrjAHDAFE4shxQByd6EKTUfwG26//evKxZ86zbmet1wxBCKd7VY6RUl+DVuSK+F/Xxg5aNiy1iMz6+Bfdz4Snv6bKHB3zMjfv/IzMRgKH1Vdc2coAi4EjRc1fPq5/vYA333IvqRwAJXBMhjz6/rG5v8xnL5w426A3sNpcAMBr5rKZcvoIBfl/RZsHWA9N+fr+jxG6NoQfgdzRiPCw26tCtssNIj9gZozrrIoDtIz2+jR/yikqSW22aDhNZ/TXZ6xDDNCiVMBsta/ez1iFolh0wGIXr/hPVnWYqSxKTRYNHRBDZ4QjNTBoMeEo2Y+sfM3XqSOmcwiJDofGY94mPa67zBAL07b50Y9NH7fY0zCPOVsWeVLRfQn1YSG3Rm8Jkkd3AGF0lswpnBe5LcyRl8IrFHzgzaSHI/Z1BHYhm7iLJEe44zUEnMQRds4CfJqsBAClUwBSn4KfQr0vQLbqMULwWNJEUXZxBWpJkSLCYpzouWswQPkTdYUyR5ZjBIyRq0iR+qjplEo0GvIkWD+cWyKqNPWr/aMvNCUYI3BQb4WnFMD4oM4mNO9W+YBwek/2LM4aKOak1IDfKYQbP2+rcncIuRlPIfWQsOHALPWYUXctkhNmecRZQ9P+IxqODGGBu31z9l54+Ip6CMD2B83aYfgj+MD+4z4HYZQvjBclmE0v2jl8ADkG8MIg4lRfJJwefXOQAorDTHMXWHfkb8o35OX78sR8nmr1y8ZYuNdnTORlU1OtvZMaV9DBjwbaObpt2YJTv0bV9xdvo9nv+18QSAatHWzZZKbf46hae9MnLv2ULT/t1TW1PkZdemBXneohMn01f/F4lzTXcHGwM8AAAAAElFTkSuQmCC">
-<link rel="stylesheet" href="style.css?v=12">
-<main><header><div><h1><i>◒</i> Split Circle</h1><p id="offlineStatus"></p></div>
+<link rel="stylesheet" href="style.css?v=13">
+<section id="welcome" aria-labelledby="welcomeTitle">
+  <div class="welcomeCard">
+    <div class="welcomeArt"><img src="./icon-192.png" alt="" width="50" height="50">Split Circle</div>
+    <div class="welcomeBody">
+      <h1 id="welcomeTitle">Where should we save your expenses?</h1>
+      <p>Sign in to keep your groups, balances and payments in sync across devices.</p>
+      <button id="login" class="primary" disabled>Sign in with Google</button>
+      <p id="authNotice" role="status">Connecting to Google…</p>
+      <button id="guest">Continue as guest</button>
+      <p class="localWarning"><b>Guest data stays on this device.</b> There’s no online backup. Clearing app or browser data can erase your expenses.</p>
+      <button id="installWelcome" hidden>Install app</button>
+    </div>
+  </div>
+</section>
+<dialog id="profile" aria-labelledby="profileTitle">
+  <form method="dialog" class="row"><h2 id="profileTitle">Profile</h2><button>Close</button></form>
+  <div class="person"><span id="avatar"></span><div><strong id="profileName"></strong><p id="profileEmail"></p></div></div>
+  <p id="profileInfo"></p>
+  <div id="profileActions">
+    <button id="copyLocal" hidden>Copy guest data to this account</button>
+    <button id="changeAccount">Switch Google account</button>
+    <button id="logout">Sign out</button>
+  </div>
+  <p id="profileNotice" role="status"></p>
+</dialog>
+<main hidden><header><div><h1><i>◒</i> Split Circle</h1><p id="offlineStatus"></p></div>
 <div><button id="install" hidden>Install app</button><button id="simulate">Split calculator</button> <button id="direct">Settle up</button><button class="primary" id="add">＋ Add expense</button></div></header>
 <section id="account" hidden aria-label="Account">
 <div><strong id="identity">This device</strong><p id="syncStatus" role="status"></p></div>
-<button id="copyLocal" hidden>Copy local entries</button>
-<button id="login" disabled>Sign in with Google</button>
-<button id="logout" hidden>Sign out</button>
+<button id="profileBtn">Profile</button>
 </section>
 <section class="groupBar" aria-label="Current group">
 <div><p>Current group</p><h2 id="groupTitle" tabindex="-1"></h2></div>
@@ -76,4 +99,4 @@
 <label class="step">Tip <output id="rate"></output><input id="tip" type="range" min="0" max="30" value="0"></label>
 <p id="breakdown" aria-live="polite"></p><button id="useBill" class="primary">Use total in a new expense →</button>
 <p>Preview only. Enter names and save to update the ledger.</p></dialog>
-<script src="logic.js?v=12"></script><script async src="https://cdn.jsdelivr.net/gh/greensock/GSAP@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script><script src="app.js?v=12"></script><script src="cloud.js?v=12"></script><script src="mobile.js?v=12"></script></html>
+<script src="logic.js?v=13"></script><script async src="https://cdn.jsdelivr.net/gh/greensock/GSAP@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script><script src="app.js?v=13"></script><script src="cloud.js?v=13"></script><script src="mobile.js?v=13"></script></html>

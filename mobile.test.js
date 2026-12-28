@@ -83,3 +83,23 @@ test('deleting a group removes only its transactions, settlements and group reco
   assert.deepEqual(removeGroup(all,'unknown'),all)
   assert.deepEqual(removeGroup([...legacy,{kind:'group',id:'original'}],'original'),[])
 })
+
+test('welcome screen keeps the dashboard hidden and offers a local-only option',()=>{
+  const html=fs.readFileSync('index.html','utf8')
+  assert.match(html,/<main hidden>/)
+  assert.match(html,/id="login"[^>]*>Sign in with Google/)
+  assert.match(html,/id="guest">Continue as guest/)
+  assert.match(html,/no online backup/)
+  for(const id of ['profileBtn','profile','changeAccount','logout','copyLocal']){
+    assert.equal(html.split('id="'+id+'"').length,2)
+  }
+})
+
+test('syncing changes from a group preserves its independent identity',()=>{
+  const old=[{id:'g',kind:'group',title:'Travel'},{id:'x',groupId:'g',amount:5}]
+  const next=old.concat({id:'y',groupId:'g',amount:6})
+  const [delta]=entryDiff(old,next)
+  assert.equal(delta.id,'y')
+  assert.equal(JSON.parse(delta.after).groupId,'g')
+  assert.deepEqual(entryDiff(next,[]).map(x=>x.id),['g','x','y'])
+})

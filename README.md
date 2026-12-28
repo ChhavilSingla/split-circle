@@ -12,7 +12,7 @@ Split ₹100 between three participants without losing a paise. Show that the le
 
 ## Running the app
 
-The responsive HTML, CSS and JavaScript demo uses localStorage. Try the sample data in an empty workspace. Edit or remove individual entries. There is no import or cross-device sync.
+Choose **Sign in with Google** to sync across devices or **Continue as guest** for local storage. Guest data stays in this browser profile. Anyone using the same browser profile can access guest mode, and clearing site data can erase guest expenses.
 
 For the optional Python 3 and SQLite version, clone or download the repository, open its folder in a terminal and run:
 
@@ -49,13 +49,13 @@ Open the live site in Chrome on Android, choose Install app and follow the promp
 
 ## Google sync deployment
 
-The public build runs in local mode until Firebase is configured. The optional Python localhost server remains local. Use a dedicated Firebase project, enable Google in Authentication, register the web app, authorize the hosting domain and create a Firestore database in production mode. Deploy firestore.rules using firebase deploy --only firestore:rules --project YOUR_PROJECT_ID. Verify owner access, anonymous denial and cross-user denial before enabling the UI. Set firebaseConfig in cloud.js to the public Firebase web configuration only. Never commit service account credentials. Use a dedicated trusted origin for account data, since all apps on the same origin share browser storage.
+The published app uses Firebase Authentication and Firestore. To run a fork, replace the public configuration in cloud.js with your own project settings. The optional Python localhost server remains local. Use a dedicated Firebase project, enable Google in Authentication, register the web app, authorize the hosting domain and create a Firestore database in production mode. Deploy firestore.rules using firebase deploy --only firestore:rules --project YOUR_PROJECT_ID. Verify owner access, anonymous denial and cross-user denial before enabling the UI. Set firebaseConfig in cloud.js to the public Firebase web configuration only. Never commit service account credentials. Use a dedicated trusted origin for account data, since all apps on the same origin share browser storage.
 
-Signed-in mode requires a connection to save. Each account watches its own users/{uid}/entries collection. Transactions compare the previous value to avoid overwriting a concurrent edit. Local records stay separate unless the user confirms copying them. Signing out returns to local records. Copying skips existing IDs, keeps the source and processes up to 400 entries per confirmation.
+Signed-in mode requires a connection to save. Each account watches its own users/{uid}/entries collection. Transactions compare the previous value to avoid overwriting a concurrent edit. Local records stay separate unless the user confirms copying them. Profile shows the account email, lets users switch accounts and offers sign-out. Signing out returns to the welcome screen. Open guest mode to see the original local records. Copying skips existing IDs, keeps the source and processes up to 400 entries per confirmation.
 
 
 ## Separate trips and expense histories
 
 Use **New group** to start a named trip, month or group with a zero balance. **Add expense** and **Settle up** apply to the open group only. Earlier transactions appear under **My expenses**. Use **History** to search by group name, transaction, person or category and reopen any group, including one that has already been settled. Select an Activity row to inspect its split. The app remembers the last group locally. In History, select **Delete** beside a group and confirm to permanently remove that group and its transactions.
 
-Google sign-in is disabled. History uses this device’s browser storage. Clearing that storage deletes local history.
+Signed-in history belongs to the active Google account. Choose **Profile → Copy guest data to this account** to copy existing local records after confirming the destination. Guest and signed-in histories remain independent after copying.
